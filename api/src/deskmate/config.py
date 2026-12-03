@@ -7,6 +7,8 @@ from pathlib import Path
 
 import yaml
 
+from deskmate.levels import check_thresholds
+
 # api/config.yaml; DESKMATE_CONFIG overrides it
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / 'config.yaml'
 
@@ -21,6 +23,10 @@ class School:
 @dataclass(frozen=True)
 class Config:
     schools: tuple[School, ...]
+    level_test: Path             # .txt in the upload format
+    levels: dict[str, float]     # level -> share of right answers, see levels.py
+    browser_days: int
+    pdf_font: Path
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -34,4 +40,11 @@ def load_config(path: Path | None = None) -> Config:
     for s in schools:
         if not re.fullmatch(r'#[0-9a-f]{6}', s.accent):
             raise ValueError(f'{path}: {s.slug}: accent {s.accent!r} is not #rrggbb')
-    return Config(schools=schools)
+    check_thresholds(raw['levels'])
+    return Config(
+        schools=schools,
+        level_test=(path.parent / raw['level_test']).resolve(),
+        levels=raw['levels'],
+        browser_days=raw['browser']['session_days'],
+        pdf_font=(path.parent / raw['pdf']['font']).resolve(),
+    )

@@ -20,6 +20,31 @@ const en = {
       open: 'Open decks',
     },
   },
+  test: {
+    exit: 'Exit the test',
+    question: 'Question {n} of {total}',
+    back: 'Back',
+    next: 'Next',
+    finish: 'Finish',
+  },
+  result: {
+    title: 'Your level',
+    right: '{right} of {total} right',
+    pdf: 'Download PDF',
+    again: 'Take the test again',
+    home: 'Back to start',
+    names: {
+      A1: 'Beginner',
+      A2: 'Elementary',
+      B1: 'Intermediate',
+      B2: 'Upper-Intermediate',
+      C1: 'Advanced',
+    } as Record<string, string>,
+  },
+  errors: {
+    generic: 'Something went wrong. Try again.',
+    noTest: 'The school has no test yet.',
+  },
   dashboard: {
     role: 'Teacher',
     stats: { students: 'Students', groups: 'Groups', taken: 'Tests taken', level: 'Average level' },
@@ -73,6 +98,31 @@ const uk: Dict = {
       open: 'Відкрити колоди',
     },
   },
+  test: {
+    exit: 'Вийти з тесту',
+    question: 'Питання {n} з {total}',
+    back: 'Назад',
+    next: 'Далі',
+    finish: 'Завершити',
+  },
+  result: {
+    title: 'Ваш рівень',
+    right: '{right} з {total} правильно',
+    pdf: 'Завантажити PDF',
+    again: 'Пройти тест ще раз',
+    home: 'На початок',
+    names: {
+      A1: 'Початковий',
+      A2: 'Елементарний',
+      B1: 'Середній',
+      B2: 'Вище середнього',
+      C1: 'Просунутий',
+    },
+  },
+  errors: {
+    generic: 'Щось пішло не так. Спробуйте ще раз.',
+    noTest: 'У школи ще немає тесту.',
+  },
   dashboard: {
     role: 'Вчитель',
     stats: { students: 'Учні', groups: 'Групи', taken: 'Пройдено тестів', level: 'Середній рівень' },
@@ -111,4 +161,9 @@ export function langFromUrl(): Lang {
 
 export function dictFor(lang: Lang): Dict {
   return lang === 'uk' ? uk : en;
+}
+
+// fill('{n} of {total}', {n: 3, total: 15})
+export function fill(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
 }

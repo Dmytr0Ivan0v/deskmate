@@ -25,8 +25,28 @@ Needs uv, Node 24 and Docker.
 cp deploy/.env.example deploy/.env    # fill in the passwords
 make install
 make infra                            # postgres and redis
+make migrate seed                     # tables, two schools, the level test
 make api                              # http://127.0.0.1:8051/api/health
 make app                              # http://127.0.0.1:4325/mini/?school=maple
 make site                             # http://127.0.0.1:4324
 make test
 ```
+
+## Level test
+
+The test is a `.txt` file, the same format a teacher uploads in the dashboard
+([api/content/level-test.txt](api/content/level-test.txt)):
+
+```
+Name: Level test
+Question: My sister ___ a teacher.
+Answer: A. am
+Answer: B. is
+Answer: C. are
+Answer: D. be
+Correct: B
+```
+
+The level comes from the share of right answers (`levels` in [api/config.yaml](api/config.yaml)):
+for 15 questions, A2 from 4 right, B1 from 7, B2 from 10, C1 from 13.
+The PDF with the result uses [Inter](https://github.com/rsms/inter) (SIL Open Font License, `api/fonts/OFL.txt`).

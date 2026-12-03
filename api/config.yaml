@@ -1,7 +1,7 @@
-# Secrets and service URLs are in deploy/.env.
+# Paths are relative to this file. Secrets and service URLs are in deploy/.env.
 
 # the permanent schools; each one gets its own bot, sandbox schools are made per visitor.
-# accent: the school's colour in its apps; white text on it holds 4.5:1
+# accent: the school's colour in its apps and PDFs; white text on it holds 4.5:1
 schools:
   - slug: maple
     name: Maple English School
@@ -9,3 +9,21 @@ schools:
   - slug: harbor
     name: Harbor Language Studio
     accent: '#0f766e'
+
+# the test every new school starts with, in the format teachers upload
+level_test: content/level-test.txt
+
+# the share of right answers a level needs; below A2 is A1.
+# 15 questions, three per level: A2 from 4 right, B1 from 7, B2 from 10, C1 from 13
+levels:
+  A2: 0.25
+  B1: 0.45
+  B2: 0.65
+  C1: 0.85
+
+browser:
+  # how long a visitor outside Telegram stays the same student; each visit renews it
+  session_days: 7
+
+pdf:
+  font: fonts/Inter.ttf

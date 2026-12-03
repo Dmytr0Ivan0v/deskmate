@@ -83,6 +83,10 @@ button {
   color: var(--muted);
 }
 
+.error {
+  color: #b42318; /* 6:1 on --bg */
+}
+
 /* a square with an icon in the school's colour */
 .tile {
   display: grid;
@@ -111,8 +115,28 @@ button {
     transform 0.15s;
 }
 
+.button {
+  text-decoration: none;
+}
+
 .button:active {
   transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+.button.ghost {
+  background: none;
+  color: var(--muted);
+}
+
+.button.ghost:hover {
+  color: var(--fg);
 }
 
 .button.primary {
@@ -121,7 +145,8 @@ button {
   box-shadow: var(--shadow-accent);
 }
 
-.button.primary:hover {
+.button.primary:hover:enabled,
+a.button.primary:hover {
   background: var(--accent-strong);
 }
 
@@ -130,8 +155,41 @@ button {
   color: var(--accent-strong);
 }
 
-.button.secondary:hover {
+.button.secondary:hover:enabled,
+a.button.secondary:hover {
   background: var(--accent-soft-2);
+}
+
+/* the coloured top of a Mini App screen; the cards below ride up onto it */
+.band {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 8px;
+  padding: 20px 20px 64px;
+  border-radius: 0 0 28px 28px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22) 0 72px, transparent 73px),
+    radial-gradient(circle at 88% 100%, rgba(255, 255, 255, 0.1) 0 96px, transparent 97px),
+    linear-gradient(140deg, var(--accent), var(--accent-strong));
+  color: var(--on-accent);
+}
+
+.under-band {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin-top: -44px;
+  padding: 0 16px 24px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
