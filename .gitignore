@@ -1,0 +1,31 @@
+# Local notes and tooling
+CLAUDE.local.md
+context/
+.claude/
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+dist/
+.astro/
+
+# Browser automation output
+.playwright-mcp/
+test-results/
+playwright-report/

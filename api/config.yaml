@@ -1,0 +1,11 @@
+# Secrets and service URLs are in deploy/.env.
+
+# the permanent schools; each one gets its own bot, sandbox schools are made per visitor.
+# accent: the school's colour in its apps; white text on it holds 4.5:1
+schools:
+  - slug: maple
+    name: Maple English School
+    accent: '#c2410c'
+  - slug: harbor
+    name: Harbor Language Studio
+    accent: '#0f766e'

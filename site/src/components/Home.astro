@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import { dictFor } from '../i18n';
+
+const t = dictFor(Astro.currentLocale);
+---
+
+<Base
+  title={`${t.site.title} · ${t.hero.kicker}`}
+  description={t.site.description}
+  alternates={[
+    { lang: 'en', path: '/' },
+    { lang: 'uk', path: '/uk/' },
+    { lang: 'x-default', path: '/' },
+  ]}
+>
+  <Header t={t} />
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">{t.hero.kicker}</p>
+      <h1 class="prompt">deskmate</h1>
+      <p class="lead">{t.hero.lead}</p>
+    </section>
+  </main>
+  <Footer t={t} />
+</Base>
+
+<style>
+  .hero {
+    padding-block: 72px 24px;
+  }
+
+  h1 {
+    margin-top: 12px;
+    font-size: clamp(32px, 6vw, 48px);
+  }
+
+  .lead {
+    max-width: 60ch;
+    margin: 16px 0 0;
+    font-size: 18px;
+    color: var(--muted);
+  }
+</style>
