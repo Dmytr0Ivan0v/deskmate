@@ -18,6 +18,7 @@ class School:
     slug: str                    # in URLs and bot routes
     name: str
     accent: str                  # '#rrggbb'
+    bot_token_env: str           # the variable holding the bot token
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class Config:
     levels: dict[str, float]     # level -> share of right answers, see levels.py
     browser_days: int
     pdf_font: Path
+    init_data_hours: int
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -47,4 +49,5 @@ def load_config(path: Path | None = None) -> Config:
         levels=raw['levels'],
         browser_days=raw['browser']['session_days'],
         pdf_font=(path.parent / raw['pdf']['font']).resolve(),
+        init_data_hours=raw['telegram']['init_data_hours'],
     )

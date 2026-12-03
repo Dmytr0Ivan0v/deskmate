@@ -1,3 +1,5 @@
+import { telegramLang } from './telegram';
+
 const en = {
   loading: 'Loading',
   unknownSchool: 'No such school.',
@@ -31,6 +33,10 @@ const en = {
     title: 'Your level',
     right: '{right} of {total} right',
     pdf: 'Download PDF',
+    sending: 'Sending the PDF to the chat',
+    sent: 'The PDF is in your chat with the bot.',
+    failed: "Couldn't send the PDF.",
+    retry: 'Try again',
     again: 'Take the test again',
     home: 'Back to start',
     names: {
@@ -109,6 +115,10 @@ const uk: Dict = {
     title: 'Ваш рівень',
     right: '{right} з {total} правильно',
     pdf: 'Завантажити PDF',
+    sending: 'Надсилаю PDF у чат',
+    sent: 'PDF у вашому чаті з ботом.',
+    failed: 'Не вдалося надіслати PDF.',
+    retry: 'Спробувати ще',
     again: 'Пройти тест ще раз',
     home: 'На початок',
     names: {
@@ -154,9 +164,10 @@ const uk: Dict = {
 
 export type Lang = 'en' | 'uk';
 
-// ?lang=uk; the outer page passes its own language, Telegram will pass the user's one
+// ?lang=uk from the outer page, else the language of the user's Telegram app
 export function langFromUrl(): Lang {
-  return new URLSearchParams(location.search).get('lang') === 'uk' ? 'uk' : 'en';
+  const lang = new URLSearchParams(location.search).get('lang') ?? telegramLang();
+  return lang === 'uk' ? 'uk' : 'en';
 }
 
 export function dictFor(lang: Lang): Dict {

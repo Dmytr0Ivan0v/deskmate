@@ -1,16 +1,18 @@
 <script lang="ts">
   import { dictFor, langFromUrl } from '../lib/i18n';
-  import { ApiError, openBrowser, type Result as Outcome } from '../lib/mini';
+  import { ApiError, openApp, type Result as Outcome } from '../lib/mini';
   import { paintSchool } from '../lib/schools';
+  import { startTelegram } from '../lib/telegram';
   import Home from './Home.svelte';
   import Result from './Result.svelte';
   import Test from './Test.svelte';
 
+  startTelegram();
   const lang = langFromUrl();
   const t = dictFor(lang);
   document.documentElement.lang = lang;
   const slug = new URLSearchParams(location.search).get('school') ?? '';
-  const opened = openBrowser(slug).then((o) => {
+  const opened = openApp(slug).then((o) => {
     paintSchool(o.school);
     return o;
   });
@@ -28,7 +30,7 @@
 <div class="app">
   {#await opened}
     <p class="muted status">{t.loading}</p>
-  {:then { school }}
+  {:then { school, telegram }}
     {#if screen === 'home'}
       <Home {t} {school} onstart={() => show('test')} />
     {:else if screen === 'test'}
@@ -49,6 +51,7 @@
         {slug}
         {attempt}
         {result}
+        {telegram}
         onagain={() => show('test')}
         onhome={() => show('home')}
       />

@@ -179,7 +179,7 @@
     height: 36px;
     border-radius: 50%;
     background: var(--accent-soft);
-    color: var(--accent-strong);
+    color: var(--accent-ink);
   }
 
   .button {

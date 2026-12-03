@@ -12,15 +12,33 @@
   --muted: #5a6473;
   --accent: #2f5bea;
   --on-accent: #ffffff;
+  --danger: #b42318; /* 6:1 on --bg */
+  /* strong: a background under white text; ink: accent text on the soft shades, it follows --fg,
+     so it darkens on a light theme and lightens on a dark one */
   --accent-strong: color-mix(in oklab, var(--accent) 78%, black);
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, white);
-  --accent-soft-2: color-mix(in srgb, var(--accent) 16%, white);
+  --accent-ink: color-mix(in oklab, var(--accent) 62%, var(--fg));
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --accent-soft-2: color-mix(in srgb, var(--accent) 16%, var(--surface));
 
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 16px;
   --radius-sm: 10px;
   --shadow: 0 1px 2px rgba(19, 26, 38, 0.05), 0 10px 28px -12px rgba(19, 26, 38, 0.18);
   --shadow-accent: 0 10px 22px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* inside Telegram the colours are the user's Telegram theme, light or dark; the school keeps its accent.
+   telegram-web-app.js sets the --tg-* variables */
+:root.telegram {
+  color-scheme: var(--tg-color-scheme, light);
+
+  --bg: var(--tg-theme-secondary-bg-color, #f4f5f8);
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --surface-2: color-mix(in srgb, var(--fg) 7%, var(--surface));
+  --line: var(--tg-theme-section-separator-color, color-mix(in srgb, var(--fg) 12%, var(--surface)));
+  --fg: var(--tg-theme-text-color, #131a26);
+  --muted: var(--tg-theme-hint-color, #5a6473);
+  --danger: var(--tg-theme-destructive-text-color, #b42318);
 }
 
 *,
@@ -84,7 +102,7 @@ button {
 }
 
 .error {
-  color: #b42318; /* 6:1 on --bg */
+  color: var(--danger);
 }
 
 /* a square with an icon in the school's colour */
@@ -96,7 +114,7 @@ button {
   height: 44px;
   border-radius: 12px;
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-ink);
 }
 
 .button {
@@ -152,7 +170,7 @@ a.button.primary:hover {
 
 .button.secondary {
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-ink);
 }
 
 .button.secondary:hover:enabled,

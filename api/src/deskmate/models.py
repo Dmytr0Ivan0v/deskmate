@@ -79,6 +79,7 @@ class Attempt(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     right: Mapped[int | None]
     level: Mapped[str | None]
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))   # the PDF went to the chat
 
 
 class Answer(Base):

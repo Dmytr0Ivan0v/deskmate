@@ -4,11 +4,12 @@ import os
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 
+from aiogram import Bot
 from fastapi import FastAPI, Request
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
-from deskmate import db, mini
+from deskmate import bots, db, mini, webhooks
 from deskmate.config import Config, School, load_config
 
 
@@ -18,6 +19,9 @@ class Resources:
     engine: AsyncEngine
     sessions: async_sessionmaker
     redis: Redis
+    bots: dict[str, Bot]         # school slug -> its bot
+    webhook_secret: str          # Telegram sends it with every update
+    public_url: str              # https://deskmate.devspace.pp.ua, the Mini App button opens it
 
 
 async def open_resources(config: Config) -> Resources:
@@ -29,10 +33,15 @@ async def open_resources(config: Config) -> Resources:
         sessions=db.sessions(engine),
         # the password comes separately, not inside the URL
         redis=Redis.from_url(os.environ['REDIS_URL'], password=os.environ['REDIS_PASSWORD'], decode_responses=True),
+        bots=bots.open_bots(config),
+        webhook_secret=os.environ['TELEGRAM_WEBHOOK_SECRET'],
+        public_url=os.environ['PUBLIC_URL'],
     )
 
 
 async def close_resources(res: Resources) -> None:
+    for bot in res.bots.values():
+        await bot.session.close()
     await res.redis.aclose()
     await res.engine.dispose()
 
@@ -48,6 +57,7 @@ async def lifespan(app: FastAPI):
 # no /docs: the API serves the apps of this project only
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(mini.router)
+app.include_router(webhooks.router)
 
 
 @app.get('/api/health')

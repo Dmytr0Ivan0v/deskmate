@@ -1,8 +1,10 @@
 <script lang="ts">
+  import Check from '@lucide/svelte/icons/check';
   import FileDown from '@lucide/svelte/icons/file-down';
+  import { onMount } from 'svelte';
   import { fill, type Dict, type Lang } from '../lib/i18n';
   import LevelScale from '../lib/LevelScale.svelte';
-  import { pdfUrl, type Result } from '../lib/mini';
+  import { ApiError, pdfUrl, sendPdf, type Result } from '../lib/mini';
 
   let {
     t,
@@ -10,6 +12,7 @@
     slug,
     attempt,
     result,
+    telegram,
     onagain,
     onhome,
   }: {
@@ -18,9 +21,27 @@
     slug: string;
     attempt: number;
     result: Result;
+    telegram: boolean; // the PDF goes to the chat; a download does not work in Telegram's webview
     onagain: () => void;
     onhome: () => void;
   } = $props();
+
+  let delivery = $state<'sending' | 'sent' | 'failed'>('sending');
+
+  async function send() {
+    delivery = 'sending';
+    try {
+      await sendPdf(slug, attempt, lang);
+      delivery = 'sent';
+    } catch (error) {
+      // 'sent': it went already, from this screen opened before
+      delivery = error instanceof ApiError && error.code === 'sent' ? 'sent' : 'failed';
+    }
+  }
+
+  onMount(() => {
+    if (telegram) send();
+  });
 </script>
 
 <header class="band">
@@ -33,10 +54,27 @@
   <section class="card">
     <p class="score">{fill(t.result.right, { right: result.right, total: result.total })}</p>
     <LevelScale label={t.levels} reached={result.level} />
-    <a class="button primary" href={pdfUrl(slug, attempt, lang)} download>
-      <FileDown size={18} aria-hidden="true" />
-      {t.result.pdf}
-    </a>
+    {#if !telegram}
+      <a class="button primary" href={pdfUrl(slug, attempt, lang)} download>
+        <FileDown size={18} aria-hidden="true" />
+        {t.result.pdf}
+      </a>
+    {:else if delivery === 'failed'}
+      <div class="delivery" role="alert">
+        <p class="error">{t.result.failed}</p>
+        <button class="button primary" type="button" onclick={send}>{t.result.retry}</button>
+      </div>
+    {:else}
+      <p class="delivery" class:done={delivery === 'sent'} role="status">
+        {#if delivery === 'sent'}
+          <Check size={18} aria-hidden="true" />
+          {t.result.sent}
+        {:else}
+          <span class="spinner" aria-hidden="true"></span>
+          {t.result.sending}
+        {/if}
+      </p>
+    {/if}
     <button class="button secondary" type="button" onclick={onagain}>{t.result.again}</button>
   </section>
   <button class="button ghost" type="button" onclick={onhome}>{t.result.home}</button>
@@ -83,5 +121,45 @@
     font-size: 17px;
     font-weight: 600;
     text-align: center;
+  }
+
+  .delivery {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--muted);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .delivery.done {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  div.delivery {
+    display: grid;
+    padding: 12px;
+  }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 </style>

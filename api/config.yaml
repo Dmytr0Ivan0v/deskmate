@@ -1,14 +1,17 @@
 # Paths are relative to this file. Secrets and service URLs are in deploy/.env.
 
 # the permanent schools; each one gets its own bot, sandbox schools are made per visitor.
-# accent: the school's colour in its apps and PDFs; white text on it holds 4.5:1
+# accent: the school's colour in its apps and PDFs; white text on it holds 4.5:1.
+# bot_token_env: the variable in deploy/.env with the token BotFather gave
 schools:
   - slug: maple
     name: Maple English School
     accent: '#c2410c'
+    bot_token_env: MAPLE_BOT_TOKEN
   - slug: harbor
     name: Harbor Language Studio
     accent: '#0f766e'
+    bot_token_env: HARBOR_BOT_TOKEN
 
 # the test every new school starts with, in the format teachers upload
 level_test: content/level-test.txt
@@ -27,3 +30,7 @@ browser:
 
 pdf:
   font: fonts/Inter.ttf
+
+telegram:
+  # older initData is refused: a Mini App left open longer has to be reopened from the bot
+  init_data_hours: 24

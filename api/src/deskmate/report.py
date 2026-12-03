@@ -20,6 +20,7 @@ LABELS = {
         'right': '{right} of {total} right',
         'answers': 'Answers',
         'yours': 'your answer',
+        'caption': '{school}: your level is {level}, {right} of {total} right.',
     },
     'uk': {
         'title': 'Результат тесту рівня',
@@ -31,6 +32,7 @@ LABELS = {
         'right': '{right} з {total} правильно',
         'answers': 'Відповіді',
         'yours': 'ваша відповідь',
+        'caption': '{school}: ваш рівень {level}, {right} з {total} правильно.',
     },
 }
 MONTHS = {
@@ -74,6 +76,11 @@ def rgb(color: str) -> tuple[int, int, int]:
 def tint(color: tuple[int, int, int], share: float) -> tuple[int, int, int]:
     # the colour mixed with white; share 1 is the colour itself
     return tuple(round(c * share + 255 * (1 - share)) for c in color)
+
+
+def caption(report: Report, lang: str) -> str:
+    return LABELS[lang]['caption'].format(school=report.school, level=report.level, right=report.right,
+                                          total=len(report.questions))
 
 
 def render(report: Report, lang: str, font: Path) -> bytes:

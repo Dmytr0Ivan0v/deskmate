@@ -32,6 +32,22 @@ make site                             # http://127.0.0.1:4324
 make test
 ```
 
+## Telegram
+
+Each school has its own bot; both are served by one process and one aiogram Dispatcher.
+Telegram posts updates to `/api/telegram/{bot_id}` with a secret header; the bot id tells the school.
+A message to a bot makes the sender a student of that school and gets a button that opens the Mini App.
+
+Inside Telegram the Mini App sends its `initData` with every request. The API checks the HMAC
+with the token of the school's own bot, so data signed by the other school's bot is refused.
+At the end of the test the PDF goes to the chat with the bot. Outside Telegram the same app works
+in a browser, with a cookie for a guest student, and the PDF is a download.
+
+```
+make webhooks c=set      # both bots -> PUBLIC_URL/api/telegram/{bot_id}
+make webhooks c=info     # what Telegram sees, with the last delivery error
+```
+
 ## Level test
 
 The test is a `.txt` file, the same format a teacher uploads in the dashboard

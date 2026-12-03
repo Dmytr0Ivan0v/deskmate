@@ -180,7 +180,7 @@
 
   nav button[aria-current='page'] {
     background: var(--accent-soft);
-    color: var(--accent-strong);
+    color: var(--accent-ink);
   }
 
   main {
@@ -274,7 +274,7 @@
     border-radius: 50%;
     background: var(--accent-soft);
     box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 5%, white);
-    color: var(--accent-strong);
+    color: var(--accent-ink);
   }
 
   h2 {

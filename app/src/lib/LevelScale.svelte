@@ -65,6 +65,6 @@
   }
 
   li.current {
-    color: var(--accent-strong);
+    color: var(--accent-ink);
   }
 </style>

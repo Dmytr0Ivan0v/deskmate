@@ -18,7 +18,8 @@ def run_test(client, slug, right):
 
 
 def test_test_to_pdf(client):
-    opened = client.post('/api/mini/maple/browser').json()
+    opened = client.post('/api/mini/maple/open').json()
+    assert opened['telegram'] is False
     assert opened['school']['name'] == 'Maple English School'
     assert opened['student']['name'].startswith('Guest ')
     assert 'correct' not in client.get('/api/mini/maple/test').json()['questions'][0]
@@ -31,24 +32,24 @@ def test_test_to_pdf(client):
 
 
 def test_same_visitor_same_student(client):
-    first = client.post('/api/mini/maple/browser').json()['student']
-    assert client.post('/api/mini/maple/browser').json()['student'] == first
+    first = client.post('/api/mini/maple/open').json()['student']
+    assert client.post('/api/mini/maple/open').json()['student'] == first
 
 
 def test_finish_needs_every_answer(client):
-    client.post('/api/mini/maple/browser')
+    client.post('/api/mini/maple/open')
     test = client.get('/api/mini/maple/test').json()
     attempt = client.post('/api/mini/maple/attempts', json={'test_id': test['id']}).json()['id']
     assert client.post(f'/api/mini/maple/attempts/{attempt}/finish').status_code == 409
 
 
 def test_schools_are_isolated(client):
-    client.post('/api/mini/maple/browser')
+    client.post('/api/mini/maple/open')
     attempt = run_test(client, 'maple', right=15)
     maple_question = client.get('/api/mini/maple/test').json()['questions'][0]['id']
 
     # the same browser in the other school is another student there
-    client.post('/api/mini/harbor/browser')
+    client.post('/api/mini/harbor/open')
     assert client.post(f'/api/mini/harbor/attempts/{attempt}/finish').status_code == 404
     harbor_test = client.get('/api/mini/harbor/test').json()
     # the seed gives maple its test first, so this id is maple's
@@ -60,6 +61,6 @@ def test_schools_are_isolated(client):
     # another visitor of the same school
     client.cookies.clear()
     assert client.post(f'/api/mini/maple/attempts/{attempt}/finish').status_code == 401
-    client.post('/api/mini/maple/browser')
+    client.post('/api/mini/maple/open')
     assert client.post(f'/api/mini/maple/attempts/{attempt}/finish').status_code == 404
     assert client.get(f'/api/mini/maple/attempts/{attempt}/pdf').status_code == 404
