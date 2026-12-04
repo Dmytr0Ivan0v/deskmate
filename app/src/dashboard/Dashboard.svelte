@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ApiError } from '../lib/api';
   import { getBoard, openSandbox, type Board as Data } from '../lib/dashboard';
   import { dictFor, langFromUrl } from '../lib/i18n';
   import { paintSchool } from '../lib/schools';
@@ -13,6 +14,7 @@
   let status = $state<'loading' | 'start' | 'board' | 'failed'>('loading');
   let board = $state<Data | null>(null);
   let opening = $state(false);
+  let refused = $state<string | null>(null);
 
   function show(next: Data) {
     board = next;
@@ -34,10 +36,14 @@
 
   async function open() {
     opening = true;
+    refused = null;
     try {
       show(await openSandbox());
-    } catch {
-      status = 'failed';
+    } catch (error) {
+      // a refusal by the server keeps the button, so the visitor can come back to it
+      if (error instanceof ApiError && error.status === 503) refused = t.dashboard.start.busy;
+      else if (error instanceof ApiError && error.status === 429) refused = t.dashboard.start.often;
+      else status = 'failed';
     } finally {
       opening = false;
     }
@@ -62,7 +68,7 @@
 {#if status === 'loading'}
   <p class="muted status">{t.loading}</p>
 {:else if status === 'start'}
-  <Start {t} {opening} onopen={open} />
+  <Start {t} {opening} {refused} onopen={open} />
 {:else if status === 'board' && board}
   <Board {t} {lang} {board} onchange={show} onreload={load} />
 {:else}

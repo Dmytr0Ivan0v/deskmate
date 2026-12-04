@@ -2,7 +2,12 @@
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import type { Dict } from '../lib/i18n';
 
-  let { t, opening, onopen }: { t: Dict; opening: boolean; onopen: () => void } = $props();
+  let {
+    t,
+    opening,
+    refused,
+    onopen,
+  }: { t: Dict; opening: boolean; refused: string | null; onopen: () => void } = $props();
 </script>
 
 <main>
@@ -13,6 +18,9 @@
     <button class="button primary" type="button" disabled={opening} onclick={onopen}>
       {t.dashboard.start.open}
     </button>
+    {#if refused}
+      <p class="error" role="alert">{refused}</p>
+    {/if}
     <p class="muted note">{t.dashboard.start.note}</p>
   </section>
 </main>

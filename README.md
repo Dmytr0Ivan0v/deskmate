@@ -14,7 +14,7 @@ Live: https://deskmate.devspace.pp.ua (in progress)
 api/     FastAPI: JSON API for the Mini App and the dashboard, bot webhooks
 app/     Svelte 5 + Vite: the Mini App (/mini/) and the dashboard (/dashboard/)
 site/    Astro: the outer page, en and uk: the live log, the schools with QR codes, the apps in frames
-deploy/  Docker Compose
+deploy/  Docker Compose for development and production, nginx, Cloudflare notes
 ```
 
 ## Run locally
@@ -100,3 +100,23 @@ Correct: B
 The level comes from the share of right answers (`levels` in [api/config.yaml](api/config.yaml)):
 for 15 questions, A2 from 4 right, B1 from 7, B2 from 10, C1 from 13.
 The PDF with the result uses [Inter](https://github.com/rsms/inter) (SIL Open Font License, `api/fonts/OFL.txt`).
+
+## Production
+
+One `docker compose` stack: nginx with the outer page and the apps, the API, a one-shot migration with the seed,
+PostgreSQL and Redis. Every container has a memory limit, 592 MB in all (the API takes about 240 MB idle,
+most of it aiogram's Bot API types). The web container listens on 127.0.0.1 only; the host nginx with TLS
+sits in front of it, and Cloudflare in front of that.
+
+```
+make prod                       # build and start; migrations and the two schools included
+make prod-webhooks c=set        # both bots -> PUBLIC_URL
+make e2e                        # the stack in a browser: console, CSP, a 400 px phone, axe in both themes
+```
+
+The container nginx ([deploy/nginx/site.conf](deploy/nginx/site.conf)) sets a CSP per part: the outer page
+can't be framed, the Mini App can be framed by the outer page and Telegram Web, the dashboard by the outer page only.
+It also limits requests per IP: new guests, sandboxes, uploads and PDFs much slower than pages.
+Host and Cloudflare settings: [deploy/host-nginx.conf.example](deploy/host-nginx.conf.example),
+[deploy/cloudflare.md](deploy/cloudflare.md).
+

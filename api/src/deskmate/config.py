@@ -30,6 +30,7 @@ class Sandbox:
     upload_kb: int
     max_questions: int
     max_cards: int
+    max_live: int
 
 
 @dataclass(frozen=True)

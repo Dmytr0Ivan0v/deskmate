@@ -14,7 +14,8 @@ const { t } = Astro.props;
     <span class="title" aria-hidden="true">tail -f events.log</span>
     <span class="status"><span class="dot" aria-hidden="true"></span><span class="state">{t.journal.connecting}</span></span>
   </div>
-  <ol class="body mono" role="log" aria-label={t.journal.label} aria-live="off"></ol>
+  <!-- the list stays a list; the scroll box around it is the log, reachable from the keyboard -->
+  <div class="body mono" role="log" aria-label={t.journal.label} aria-live="off" tabindex="0"><ol></ol></div>
   <p class="empty mono">{t.journal.empty}</p>
   <figcaption>{t.journal.note}</figcaption>
 </figure>
@@ -31,7 +32,8 @@ const { t } = Astro.props;
   const SCHOOLS = new Set(['maple', 'harbor', 'sandbox', 'system']);
 
   const root = document.querySelector<HTMLElement>('.journal')!;
-  const list = root.querySelector<HTMLOListElement>('ol')!;
+  const box = root.querySelector<HTMLElement>('.body')!;
+  const list = box.querySelector<HTMLOListElement>('ol')!;
   const state = root.querySelector<HTMLElement>('.state')!;
   const connecting = state.textContent ?? '';
   const time = new Intl.DateTimeFormat(root.dataset['lang'], {
@@ -50,7 +52,7 @@ const { t } = Astro.props;
 
   function add(entry: Entry) {
     // follow the new lines unless the reader has scrolled up to an older one
-    const following = list.scrollHeight - list.scrollTop - list.clientHeight < 24;
+    const following = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
     const row = document.createElement('li');
     const at = cell('time', 'at', time.format(entry.at));
     at.dateTime = new Date(entry.at).toISOString();
@@ -60,7 +62,7 @@ const { t } = Astro.props;
     list.append(row);
     while (list.children.length > KEEP) list.firstElementChild?.remove();
     root.classList.add('filled');
-    if (following) list.scrollTop = list.scrollHeight;
+    if (following) box.scrollTop = box.scrollHeight;
   }
 
   function show(live: boolean) {
@@ -149,12 +151,22 @@ const { t } = Astro.props;
     overflow-y: auto;
     scrollbar-color: var(--line) transparent;
     scrollbar-width: thin;
-    list-style: none;
     font-size: 13px;
     line-height: 1.6;
   }
 
-  .body:empty {
+  .body:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .journal:not(.filled) .body {
     display: none;
   }
 
@@ -175,16 +187,16 @@ const { t } = Astro.props;
     grid-template-columns: 9ch 8ch 1fr;
     gap: 12px;
     padding: 0 4px;
-    border-radius: 4px;
   }
 
+  /* a bar at the edge, not a fill: the text keeps its contrast while the new line lights up */
   .body :global(.fresh) {
     animation: arrive 2.4s ease-out;
   }
 
   @keyframes arrive {
     from {
-      background: color-mix(in srgb, var(--accent) 18%, transparent);
+      box-shadow: inset 2px 0 var(--accent);
     }
   }
 

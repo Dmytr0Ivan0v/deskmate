@@ -8,9 +8,11 @@ import re
 from collections.abc import AsyncIterable
 from typing import Annotated
 
-from fastapi import APIRouter, Header, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from redis.asyncio import Redis
+from redis.exceptions import ConnectionError as RedisDown
+from redis.exceptions import TimeoutError as RedisSlow
 
 from deskmate.models import School
 
@@ -18,6 +20,7 @@ STREAM = 'events'
 KEEP = 200                       # lines Redis holds; older ones go
 RECENT = 20                      # lines a new visitor gets at once
 LISTENER_QUEUE = 100             # lines a slow visitor may lag behind before missing some
+MAX_LISTENERS = 200              # open logs at once; each holds a connection to the API
 
 router = APIRouter(prefix='/api/events')
 
@@ -49,8 +52,14 @@ async def relay(redis: Redis, listeners: set[asyncio.Queue]) -> None:
     # one reader for every open log, so a visitor costs a queue, not a Redis connection
     last = '$'
     while True:
-        # redis-py gives up on a read after 5 s, so the wait for new lines stays shorter
-        for _, entries in await redis.xread({STREAM: last}, block=3_000, count=50):
+        try:
+            # redis-py gives up on a read after 5 s, so the wait for new lines stays shorter
+            batches = await redis.xread({STREAM: last}, block=3_000, count=50)
+        except (RedisDown, RedisSlow):
+            # Redis restarts with the stack and keeps nothing: wait for it and go on, the open logs stay
+            await asyncio.sleep(2)
+            continue
+        for _, entries in batches:
             for entry_id, fields in entries:
                 last = entry_id
                 for queue in listeners:
@@ -66,7 +75,13 @@ async def missed(redis: Redis, last_seen: str | None) -> list[tuple[str, dict]]:
     return list(reversed(await redis.xrevrange(STREAM, count=RECENT)))
 
 
-@router.get('', response_class=EventSourceResponse)
+def room(request: Request) -> None:
+    # checked before the stream starts: an error inside it would come after the 200
+    if len(request.app.state.res.listeners) >= MAX_LISTENERS:
+        raise HTTPException(503, 'busy')
+
+
+@router.get('', response_class=EventSourceResponse, dependencies=[Depends(room)])
 async def stream(
     request: Request, last_event_id: Annotated[str | None, Header(alias='Last-Event-ID')] = None,
 ) -> AsyncIterable[ServerSentEvent]:

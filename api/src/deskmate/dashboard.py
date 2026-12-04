@@ -87,6 +87,9 @@ async def open_sandbox(request: Request, response: Response, session: Db, sid: B
     school = await own_sandbox(request, session, sid)
     sid = sid or browser.new_sid()
     if school is None:
+        live = await session.scalar(select(func.count()).select_from(School).where(School.expires_at.is_not(None)))
+        if live >= res.config.sandbox.max_live:
+            raise HTTPException(503, {'code': 'busy'})
         school = await sandbox.create(session, res.redis, res.config, sid)
         await events.record(request, school, f'sandbox open -> {res.config.sandbox.minutes} min, demo data')
     browser.give_cookie(response, sid, res.config.browser_days)

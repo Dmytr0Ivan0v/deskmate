@@ -73,6 +73,8 @@ const en = {
       text: 'One button makes a demo school for an hour, with groups, students and their results. If you took the test in this browser, your result is there too.',
       note: 'No sign-up. After an hour the school is deleted with everything in it.',
       open: 'Open a demo school',
+      busy: 'Too many demo schools are open right now. Try again in a few minutes.',
+      often: 'Too many requests from your address. Try again in a minute.',
     },
     left: '{n} min left',
     studentApp: {
@@ -212,6 +214,8 @@ const uk: Dict = {
       text: 'Одна кнопка створює демо-школу на годину: з групами, учнями та їхніми результатами. Якщо ви проходили тест у цьому браузері, ваш результат теж буде там.',
       note: 'Без реєстрації. За годину школа видаляється разом з усім, що в ній є.',
       open: 'Відкрити демо-школу',
+      busy: 'Зараз відкрито забагато демо-шкіл. Спробуйте за кілька хвилин.',
+      often: 'Забагато запитів з вашої адреси. Спробуйте за хвилину.',
     },
     left: 'Залишилось {n} хв',
     studentApp: {

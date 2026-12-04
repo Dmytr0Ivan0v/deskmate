@@ -1,6 +1,7 @@
 DEV = docker compose -f deploy/docker-compose.yml
+PROD = docker compose -f deploy/docker-compose.prod.yml
 
-.PHONY: install infra down migrate migration seed decks webhooks tunnel api site app test check build
+.PHONY: install infra down migrate migration seed decks webhooks tunnel api site app test check build e2e prod prod-webhooks
 
 install:
 	cd api && uv sync
@@ -62,3 +63,15 @@ check:
 build:
 	cd site && npm run build
 	cd app && npm run build
+
+# the production build in a browser: make prod first (WEB_PORT=8052 on a machine where 8050 is taken)
+e2e:
+	cd site && E2E_URL=http://127.0.0.1:$${WEB_PORT:-8050} npx playwright test
+
+# on the server: the whole stack, migrations and the two schools included
+prod:
+	$(PROD) up -d --build
+
+# make prod-webhooks c=set|info|delete, in the running stack; see deploy/cloudflare.md
+prod-webhooks:
+	$(PROD) exec api /opt/venv/bin/python -m deskmate.webhooks $(c)

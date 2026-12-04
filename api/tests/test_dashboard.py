@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from conftest import init_data
@@ -86,6 +87,19 @@ def test_teachers_are_isolated(client):
     own_group = second['groups'][0]
     board = client.put(f'/api/dashboard/students/{own_student}', json={'group_id': own_group['id']}).json()
     assert board['groups'][0]['students'] == own_group['students'] + 1
+
+
+def test_a_full_server_refuses_a_new_sandbox_but_keeps_the_open_ones(client, monkeypatch):
+    first = open_sandbox(client)
+    res = client.app.state.res
+    config = replace(res.config, sandbox=replace(res.config.sandbox, max_live=1))
+    monkeypatch.setattr(client.app.state, 'res', replace(res, config=config))
+    assert client.post('/api/dashboard/sandbox').json()['school']['slug'] == first['school']['slug']
+
+    client.cookies.clear()
+    response = client.post('/api/dashboard/sandbox')
+    assert response.status_code == 503
+    assert response.json()['detail'] == {'code': 'busy'}
 
 
 def upload(client, text, name='quiz.txt'):

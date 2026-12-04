@@ -43,6 +43,8 @@ sandbox:
   max_questions: 50
   # a teacher's own deck
   max_cards: 30
+  # at once on the server; one more gets 503 until the sweeper frees a place
+  max_live: 200
 
 pdf:
   font: fonts/Inter.ttf

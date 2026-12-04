@@ -46,7 +46,7 @@
 </script>
 
 <header class="band">
-  <p class="label">{t.result.title}</p>
+  <h1 class="label">{t.result.title}</h1>
   <p class="level">{result.level}</p>
   <p class="name">{t.result.names[result.level]}</p>
 </header>
@@ -89,6 +89,8 @@
   }
 
   .label {
+    margin: 0;
+    font-size: inherit;
     font-weight: 600;
   }
 

@@ -7,7 +7,9 @@ from datetime import UTC, datetime, timedelta
 
 import yaml
 from redis.asyncio import Redis
+from redis.exceptions import RedisError
 from sqlalchemy import Row, delete, exists, select
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from deskmate import attempts, browser, events, schools
@@ -129,8 +131,12 @@ async def sweep(session: AsyncSession, browser_days: int, now: datetime) -> tupl
 
 async def sweeper(sessions: async_sessionmaker, redis: Redis, config: Config) -> None:
     while True:
-        async with sessions() as session:
-            sandboxes, guests = await sweep(session, config.browser_days, datetime.now(UTC))
-        if sandboxes or guests:
-            await events.emit(redis, 'system', f'sweep -> {sandboxes} sandboxes, {guests} guests deleted')
+        try:
+            async with sessions() as session:
+                sandboxes, guests = await sweep(session, config.browser_days, datetime.now(UTC))
+            if sandboxes or guests:
+                await events.emit(redis, 'system', f'sweep -> {sandboxes} sandboxes, {guests} guests deleted')
+        except (DBAPIError, RedisError):
+            # PostgreSQL or Redis is restarting: the next round deletes what this one could not
+            pass
         await asyncio.sleep(config.sandbox.sweep_minutes * 60)

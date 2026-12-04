@@ -1,0 +1,34 @@
+# Host nginx -> web container on 127.0.0.1:8050. Copy to /etc/nginx/sites-available/deskmate, link into
+# sites-enabled, then `certbot --nginx -d deskmate.devspace.pp.ua` adds the 443 server and the redirect.
+# The checkout is assumed at /var/www/pet_projects/deskmate.
+
+server {
+    listen 80;
+    server_name deskmate.devspace.pp.ua;
+
+    # the domain is proxied by Cloudflare: real visitor IPs, and no way in around it;
+    # Telegram's webhook calls come through Cloudflare as well
+    include /var/www/pet_projects/deskmate/deploy/cloudflare.conf;
+
+    server_tokens off;
+    # the container sets the real limits; this one only lets a 64 KB .txt test through
+    client_max_body_size 80k;
+
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 3s;
+
+    location / {
+        proxy_pass http://127.0.0.1:8050;
+        proxy_read_timeout 15s;
+    }
+
+    # the live log is an SSE stream with a ping every 15 s; the container passes X-Accel-Buffering: no,
+    # so this nginx does not buffer it
+    location = /api/events {
+        proxy_pass http://127.0.0.1:8050;
+        proxy_read_timeout 60s;
+    }
+}
