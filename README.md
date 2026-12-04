@@ -13,7 +13,7 @@ Live: https://deskmate.devspace.pp.ua (in progress)
 ```
 api/     FastAPI: JSON API for the Mini App and the dashboard, bot webhooks
 app/     Svelte 5 + Vite: the Mini App (/mini/) and the dashboard (/dashboard/)
-site/    Astro: the outer page, en and uk
+site/    Astro: the outer page, en and uk: the live log, the schools with QR codes, the apps in frames
 deploy/  Docker Compose
 ```
 
@@ -28,7 +28,7 @@ make infra                            # postgres and redis
 make migrate seed                     # tables, two schools, the level test and the decks
 make api                              # http://127.0.0.1:8051/api/health
 make app                              # http://127.0.0.1:4325/mini/?school=maple and /dashboard/
-make site                             # http://127.0.0.1:4324
+make site                             # http://localhost:4324, with the apps of make app in its frames
 make test
 ```
 

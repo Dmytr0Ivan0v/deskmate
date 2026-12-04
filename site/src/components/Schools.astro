@@ -1,0 +1,158 @@
+---
+import QRCode from 'qrcode';
+import type { Dict } from '../i18n/en';
+import { miniUrl } from '../product';
+import { SCHOOLS, botUrl } from '../schools';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+const s = t.schools;
+// drawn at build time: black on white and a quiet zone, the way phone cameras read them best
+const cards = await Promise.all(
+  SCHOOLS.map(async (school) => ({
+    school,
+    link: botUrl(school),
+    qr: await QRCode.toString(botUrl(school), { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }),
+  })),
+);
+---
+
+<section id="try">
+  <div class="wrap">
+    <SectionHead eyebrow={s.eyebrow} title={s.title}>
+      <p>{s.text}</p>
+    </SectionHead>
+    <ul class="cards">
+      {
+        cards.map(({ school, link, qr }) => (
+          <li class="card" data-accent={school.accent}>
+            <div class="qr" role="img" aria-label={s.qr.replace('{link}', link)} set:html={qr} />
+            <div class="about">
+              <p class="path mono">~/schools/{school.slug}</p>
+              <h3>{school.name}</h3>
+              <p class="bot mono">@{school.bot}</p>
+              <p class="links">
+                <a class="primary" href={link}>{s.telegram}</a>
+                <a href={miniUrl(school.slug, t.lang)}>{s.browser}</a>
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { paint } from '../paint';
+
+  paint(document.querySelector('#try')!);
+</script>
+
+<style>
+  section {
+    padding-block: 40px;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    gap: 20px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--school);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+
+  /* white in both themes: a dark code on a light tile is what a camera expects */
+  .qr {
+    flex: none;
+    width: 132px;
+    height: 132px;
+    padding: 4px;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .qr :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .about {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .path,
+  .bot {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 0;
+  }
+
+  .links a {
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--panel-2);
+    color: var(--fg);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .links a:hover {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  }
+
+  .links .primary {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .links .primary:hover {
+    filter: brightness(1.08);
+  }
+
+  /* on a phone the code is of no use to its own camera: the links come first */
+  @media (max-width: 480px) {
+    .card {
+      flex-direction: column-reverse;
+    }
+
+    .qr {
+      width: 112px;
+      height: 112px;
+    }
+  }
+</style>

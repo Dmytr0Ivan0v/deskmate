@@ -48,6 +48,9 @@
 }
 
 html {
+  /* thin: in the phone frame of the outer page a wide bar eats the screen */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   -webkit-text-size-adjust: 100%;
 }
 

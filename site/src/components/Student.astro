@@ -1,0 +1,212 @@
+---
+import type { Dict } from '../i18n/en';
+import { miniUrl } from '../product';
+import { SCHOOLS } from '../schools';
+import SectionHead from './SectionHead.astro';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+const s = t.student;
+const first = SCHOOLS[0]!;
+const frame = (name: string) => s.frame.replace('{school}', name);
+---
+
+<section id="student">
+  <div class="wrap grid">
+    <div class="text">
+      <SectionHead eyebrow={s.eyebrow} title={s.title}>
+        <p>{s.text}</p>
+      </SectionHead>
+      <ol class="steps">{s.steps.map((step) => <li>{step}</li>)}</ol>
+    </div>
+
+    <div class="device">
+      <div class="pick mono" role="group" aria-label={s.pick}>
+        {
+          SCHOOLS.map((school, i) => (
+            <button
+              type="button"
+              aria-pressed={i === 0 ? 'true' : 'false'}
+              data-accent={school.accent}
+              data-src={miniUrl(school.slug, t.lang)}
+              data-title={frame(school.name)}
+            >
+              <span class="dot" aria-hidden="true" />
+              {school.slug}
+            </button>
+          ))
+        }
+      </div>
+      <div class="phone">
+        <iframe src={miniUrl(first.slug, t.lang)} title={frame(first.name)} loading="lazy"></iframe>
+      </div>
+      <a class="full" href={miniUrl(first.slug, t.lang)} target="_blank" rel="noopener">{s.full} ↗</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { paint } from '../paint';
+
+  const root = document.querySelector<HTMLElement>('#student')!;
+  const frame = root.querySelector<HTMLIFrameElement>('iframe')!;
+  const full = root.querySelector<HTMLAnchorElement>('.full')!;
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('.pick button')];
+  paint(root);
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
+      for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+      frame.src = button.dataset['src'] ?? '';
+      frame.title = button.dataset['title'] ?? '';
+      full.href = frame.src;
+    });
+  }
+</script>
+
+<style>
+  section {
+    padding-block: 40px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 40px;
+    align-items: center;
+  }
+
+  .steps {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .steps li {
+    position: relative;
+    max-width: 52ch;
+    padding-left: 36px;
+    counter-increment: step;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel-2);
+    color: var(--accent);
+    font-family: var(--f-mono);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .device {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  .pick {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+  }
+
+  .pick button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .pick button[aria-pressed='true'] {
+    background: var(--panel-2);
+    color: var(--fg);
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--school);
+  }
+
+  /* a neutral frame: no logo, no Telegram interface */
+  .phone {
+    width: 390px;
+    height: 780px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 44px;
+    background: #05080b;
+    box-shadow:
+      0 0 0 1px var(--glow),
+      0 24px 80px -24px var(--glow);
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 32px;
+    background: #f4f5f7;
+  }
+
+  .full {
+    font-size: 14px;
+  }
+
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* on a phone the app takes the width of the screen, without the frame */
+  @media (max-width: 480px) {
+    .device {
+      justify-items: stretch;
+    }
+
+    .pick {
+      justify-self: center;
+    }
+
+    .phone {
+      width: auto;
+      height: 85svh;
+      padding: 0;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    iframe {
+      border-radius: 0;
+    }
+  }
+</style>
