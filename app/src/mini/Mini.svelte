@@ -1,6 +1,7 @@
 <script lang="ts">
   import { dictFor, langFromUrl } from '../lib/i18n';
-  import { ApiError, openApp, type Result as Outcome } from '../lib/mini';
+  import { ApiError } from '../lib/api';
+  import { openApp, type Result as Outcome } from '../lib/mini';
   import { paintSchool } from '../lib/schools';
   import { startTelegram } from '../lib/telegram';
   import Home from './Home.svelte';
@@ -30,9 +31,9 @@
 <div class="app">
   {#await opened}
     <p class="muted status">{t.loading}</p>
-  {:then { school, telegram }}
+  {:then { school, telegram, questions }}
     {#if screen === 'home'}
-      <Home {t} {school} onstart={() => show('test')} />
+      <Home {t} {school} {questions} onstart={() => show('test')} />
     {:else if screen === 'test'}
       <Test
         {t}

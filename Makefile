@@ -42,7 +42,7 @@ api:
 site:
 	cd site && npm run dev
 
-# the product, http://127.0.0.1:4325/mini/?school=maple and /dashboard/?school=maple
+# the product, http://127.0.0.1:4325/mini/?school=maple and /dashboard/
 app:
 	cd app && npm run dev
 

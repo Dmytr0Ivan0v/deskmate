@@ -1,0 +1,25 @@
+# The made-up students of every sandbox school, by group.
+# right: right answers in the level test, took: how many days ago; without them: not taken yet.
+groups:
+  - name: Morning A2
+    students:
+      - {name: Olivia Brown, right: 5, took: 9}
+      - {name: Mateo Garcia, right: 4, took: 9}
+      - {name: Iryna Melnyk, right: 6, took: 8}
+      - {name: Lucas Silva, right: 3, took: 6}
+  - name: Evening B1
+    students:
+      - {name: Sofia Rossi, right: 8, took: 7}
+      - {name: Andrii Bondar, right: 9, took: 5}
+      - {name: Emma Wilson, right: 7, took: 4}
+      - {name: Yuki Tanaka, right: 10, took: 2}
+  - name: Business B2
+    students:
+      - {name: Daniel Novak, right: 11, took: 6}
+      - {name: Kateryna Shevchenko, right: 12, took: 3}
+      - {name: Noah Fischer, right: 13, took: 1}
+
+# not in a group yet: the teacher puts them in one
+ungrouped:
+  - {name: Liam Murphy}
+  - {name: Anna Kowalska, right: 6, took: 0}

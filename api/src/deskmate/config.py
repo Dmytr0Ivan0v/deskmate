@@ -22,6 +22,16 @@ class School:
 
 
 @dataclass(frozen=True)
+class Sandbox:
+    name: str
+    minutes: int                 # from the button to deletion
+    sweep_minutes: int
+    demo: Path                   # .yaml with the made-up groups and students
+    upload_kb: int
+    max_questions: int
+
+
+@dataclass(frozen=True)
 class Config:
     schools: tuple[School, ...]
     level_test: Path             # .txt in the upload format
@@ -29,6 +39,7 @@ class Config:
     browser_days: int
     pdf_font: Path
     init_data_hours: int
+    sandbox: Sandbox
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -39,6 +50,7 @@ def load_config(path: Path | None = None) -> Config:
     slugs = [s.slug for s in schools]
     if len(set(slugs)) != len(slugs):
         raise ValueError(f'{path}: school slugs repeat: {slugs}')
+    sandbox = Sandbox(**raw['sandbox'] | {'demo': (path.parent / raw['sandbox']['demo']).resolve()})
     for s in schools:
         if not re.fullmatch(r'#[0-9a-f]{6}', s.accent):
             raise ValueError(f'{path}: {s.slug}: accent {s.accent!r} is not #rrggbb')
@@ -50,4 +62,5 @@ def load_config(path: Path | None = None) -> Config:
         browser_days=raw['browser']['session_days'],
         pdf_font=(path.parent / raw['pdf']['font']).resolve(),
         init_data_hours=raw['telegram']['init_data_hours'],
+        sandbox=sandbox,
     )

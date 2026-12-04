@@ -78,6 +78,10 @@ def tint(color: tuple[int, int, int], share: float) -> tuple[int, int, int]:
     return tuple(round(c * share + 255 * (1 - share)) for c in color)
 
 
+def pdf_name(slug: str, level: str) -> str:
+    return f'{slug}-level-{level}.pdf'
+
+
 def caption(report: Report, lang: str) -> str:
     return LABELS[lang]['caption'].format(school=report.school, level=report.level, right=report.right,
                                           total=len(report.questions))

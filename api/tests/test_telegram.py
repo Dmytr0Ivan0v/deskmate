@@ -44,7 +44,7 @@ def test_start_makes_a_student_and_offers_the_app(client):
 
     # the Mini App finds the same student, by the Telegram id within the school
     opened = client.post('/api/mini/harbor/open', headers=tma('harbor')).json()
-    assert opened == {'school': opened['school'], 'student': {'name': 'Olena'}, 'telegram': True}
+    assert opened == {'school': opened['school'], 'student': {'name': 'Olena'}, 'telegram': True, 'questions': 15}
 
 
 def test_pdf_goes_to_the_chat_once(client):

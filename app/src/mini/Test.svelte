@@ -3,7 +3,8 @@
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import X from '@lucide/svelte/icons/x';
   import { fill, type Dict } from '../lib/i18n';
-  import { answer, ApiError, finish, getTest, startAttempt, type Result } from '../lib/mini';
+  import { ApiError } from '../lib/api';
+  import { answer, finish, getTest, startAttempt, type Result } from '../lib/mini';
 
   let {
     t,

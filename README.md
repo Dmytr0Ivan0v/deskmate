@@ -3,8 +3,8 @@
 A demo of the Telegram bot platform I built for language schools. The code of the original is closed; this one is open.
 
 Two made-up schools, Maple English School and Harbor Language Studio, each with its own bot, on one server.
-A student takes a level test in the bot's Mini App and gets a PDF; a teacher opens a dashboard with the school's students,
-groups and results.
+A student takes a level test in the bot's Mini App and gets a PDF. On the teacher's side, a visitor gets a school
+of their own for an hour, with groups, students and results.
 
 Live: https://deskmate.devspace.pp.ua (in progress)
 
@@ -27,7 +27,7 @@ make install
 make infra                            # postgres and redis
 make migrate seed                     # tables, two schools, the level test
 make api                              # http://127.0.0.1:8051/api/health
-make app                              # http://127.0.0.1:4325/mini/?school=maple
+make app                              # http://127.0.0.1:4325/mini/?school=maple and /dashboard/
 make site                             # http://127.0.0.1:4324
 make test
 ```
@@ -47,6 +47,18 @@ in a browser, with a cookie for a guest student, and the PDF is a download.
 make webhooks c=set      # both bots -> PUBLIC_URL/api/telegram/{bot_id}
 make webhooks c=info     # what Telegram sees, with the last delivery error
 ```
+
+## Dashboard
+
+The dashboard has no sign-up: one button makes a sandbox school that lives for an hour
+(`sandbox` in [api/config.yaml](api/config.yaml)). It comes with made-up groups and students
+([api/content/sandbox.yaml](api/content/sandbox.yaml)) and the visitor's own results: if they took the test
+in this browser, their attempts are copied in. The teacher moves students between groups, downloads
+their PDFs and uploads a new test as `.txt`; the sandbox has its own student link, so a test taken there
+shows up in the dashboard.
+
+A browser teaches only the sandbox it made. Every row of a school is deleted with it (`ON DELETE CASCADE`);
+a background task in the API deletes expired sandboxes and guests idle for a week.
 
 ## Level test
 

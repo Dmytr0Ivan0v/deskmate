@@ -201,6 +201,59 @@ a.button.secondary:hover {
   padding: 0 16px 24px;
 }
 
+/* the dashboard's lists; the card scrolls sideways when the table is wider than the window */
+.table-card {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a small label next to a name: 'you', 'current' */
+.pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft-2);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

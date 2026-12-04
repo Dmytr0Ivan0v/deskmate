@@ -4,7 +4,8 @@
   import { onMount } from 'svelte';
   import { fill, type Dict, type Lang } from '../lib/i18n';
   import LevelScale from '../lib/LevelScale.svelte';
-  import { ApiError, pdfUrl, sendPdf, type Result } from '../lib/mini';
+  import { ApiError } from '../lib/api';
+  import { pdfUrl, sendPdf, type Result } from '../lib/mini';
 
   let {
     t,

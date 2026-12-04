@@ -4,43 +4,27 @@ Inside Telegram the app sends 'Authorization: tma <initData>', signed with the s
 in a browser a cookie stands for a guest student.
 """
 
-from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import BufferedInputFile
-from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from deskmate import attempts, browser, initdata, students
+from deskmate.access import BrowserCookie, Db, school_of
 from deskmate.initdata import TelegramUser
-from deskmate.models import Attempt, Question, School, Student, Test
-from deskmate.report import Report, caption, render
+from deskmate.models import Attempt, Question, School, Student
+from deskmate.report import caption, pdf_name, render
 
 router = APIRouter(prefix='/api/mini/{slug}')
 
 Lang = Literal['en', 'uk']
-
-
-async def db(request: Request) -> AsyncIterator[AsyncSession]:
-    async with request.app.state.res.sessions() as session:
-        yield session
-
-
-Db = Annotated[AsyncSession, Depends(db)]
-BrowserCookie = Annotated[str | None, Cookie(alias=browser.COOKIE)]
 InitData = Annotated[str | None, Header(alias='Authorization')]
-
-
-async def school_of(slug: str, session: Db) -> School:
-    school = await session.scalar(select(School).where(School.slug == slug))
-    if school is None:
-        raise HTTPException(404, 'school')
-    return school
 
 
 def telegram_user(request: Request, school: School, authorization: str) -> TelegramUser:
@@ -77,8 +61,15 @@ async def attempt_of(attempt_id: int, session: Db, student: Annotated[Student, D
     return attempt
 
 
-def public(school: School) -> dict:
-    return {'slug': school.slug, 'name': school.name, 'accent': school.accent}
+async def opened(session: AsyncSession, school: School, student: Student, telegram: bool) -> dict:
+    # the home screen tells how long the current test is; a sandbox teacher may have uploaded another
+    test = await attempts.current_test(session, school.id)
+    return {
+        'school': {'slug': school.slug, 'name': school.name, 'accent': school.accent},
+        'student': {'name': student.name},
+        'telegram': telegram,
+        'questions': await attempts.size_of(session, test.id) if test else 0,
+    }
 
 
 @router.post('/open')
@@ -91,7 +82,7 @@ async def open_app(
         user = telegram_user(request, school, authorization)
         student = await students.from_telegram(session, school.id, user.id, user.name)
         await session.commit()
-        return {'school': public(school), 'student': {'name': student.name}, 'telegram': True}
+        return await opened(session, school, student, telegram=True)
 
     sid = sid or browser.new_sid()
     student_id = await browser.student_of(res.redis, sid, school.id)
@@ -101,9 +92,8 @@ async def open_app(
         session.add(student)
         await session.commit()
     await browser.remember(res.redis, sid, school.id, student.id, res.config.browser_days)
-    response.set_cookie(browser.COOKIE, sid, max_age=res.config.browser_days * 86400, httponly=True, secure=True,
-                        samesite='strict', path='/api')
-    return {'school': public(school), 'student': {'name': student.name}, 'telegram': False}
+    browser.give_cookie(response, sid, res.config.browser_days)
+    return await opened(session, school, student, telegram=False)
 
 
 @router.get('/test')
@@ -166,32 +156,16 @@ async def finish(request: Request, session: Db, attempt: Annotated[Attempt, Depe
     return {'right': attempt.right, 'total': len(questions), 'level': attempt.level}
 
 
-async def report_of(session: AsyncSession, school: School, student: Student, attempt: Attempt) -> Report:
-    if attempt.finished_at is None:
-        raise HTTPException(409, 'unfinished')
-    test = await session.get(Test, attempt.test_id)
-    return Report(
-        school=school.name, accent=school.accent, student=student.name, test=test.name,
-        finished_at=attempt.finished_at, right=attempt.right, level=attempt.level,
-        questions=await attempts.questions_of(session, attempt.test_id),
-        choices=await attempts.choices_of(session, attempt.id),
-    )
-
-
-def pdf_name(school: School, attempt: Attempt) -> str:
-    return f'{school.slug}-level-{attempt.level}.pdf'
-
-
 @router.get('/attempts/{attempt_id}/pdf')
 async def pdf(
     request: Request, session: Db, school: Annotated[School, Depends(school_of)],
     student: Annotated[Student, Depends(student_of)], attempt: Annotated[Attempt, Depends(attempt_of)],
     lang: Lang = 'en',
 ) -> Response:
-    report = await report_of(session, school, student, attempt)
-    content = await run_in_threadpool(render, report, lang, request.app.state.res.config.pdf_font)
-    return Response(content, media_type='application/pdf',
-                    headers={'Content-Disposition': f'attachment; filename="{pdf_name(school, attempt)}"'})
+    if attempt.finished_at is None:
+        raise HTTPException(409, 'unfinished')
+    content = await attempts.pdf_of(session, school, student, attempt, lang, request.app.state.res.config.pdf_font)
+    return attempts.download(content, pdf_name(school.slug, attempt.level))
 
 
 @router.post('/attempts/{attempt_id}/send')
@@ -206,11 +180,13 @@ async def send(
         raise HTTPException(409, 'not_telegram')
     if attempt.sent_at is not None:
         raise HTTPException(409, 'sent')
-    report = await report_of(session, school, student, attempt)
+    if attempt.finished_at is None:
+        raise HTTPException(409, 'unfinished')
+    report = await attempts.report_of(session, school, student, attempt)
     content = await run_in_threadpool(render, report, lang, res.config.pdf_font)
     try:
-        await res.bots[school.slug].send_document(
-            student.tg_id, BufferedInputFile(content, pdf_name(school, attempt)), caption=caption(report, lang))
+        document = BufferedInputFile(content, pdf_name(school.slug, attempt.level))
+        await res.bots[school.slug].send_document(student.tg_id, document, caption=caption(report, lang))
     except TelegramAPIError as error:
         # the student has blocked the bot, or Telegram is down: the app offers to try again
         raise HTTPException(502, 'telegram') from error

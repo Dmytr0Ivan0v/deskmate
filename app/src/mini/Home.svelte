@@ -3,12 +3,17 @@
   import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
   import Layers from '@lucide/svelte/icons/layers';
   import Volume2 from '@lucide/svelte/icons/volume-2';
-  import type { Dict } from '../lib/i18n';
+  import { fill, type Dict } from '../lib/i18n';
   import LevelScale from '../lib/LevelScale.svelte';
   import SchoolMark from '../lib/SchoolMark.svelte';
   import type { School } from '../lib/schools';
 
-  let { t, school, onstart }: { t: Dict; school: School; onstart: () => void } = $props();
+  let {
+    t,
+    school,
+    questions,
+    onstart,
+  }: { t: Dict; school: School; questions: number; onstart: () => void } = $props();
 </script>
 
 <header class="band">
@@ -33,6 +38,7 @@
       </div>
     </div>
     <ul class="facts">
+      <li>{fill(t.mini.test.questions, { n: questions })}</li>
       {#each t.mini.test.facts as fact (fact)}
         <li>{fact}</li>
       {/each}

@@ -28,6 +28,18 @@ browser:
   # how long a visitor outside Telegram stays the same student; each visit renews it
   session_days: 7
 
+# the school a visitor gets for the dashboard with one button, with made-up groups and results;
+# it has the colours of the school where the visitor took the test last
+sandbox:
+  name: Sandbox School
+  minutes: 60
+  # the cleaner deletes expired sandboxes and guests idle for session_days this often
+  sweep_minutes: 5
+  demo: content/sandbox.yaml
+  # an uploaded .txt test
+  upload_kb: 64
+  max_questions: 50
+
 pdf:
   font: fonts/Inter.ttf
 

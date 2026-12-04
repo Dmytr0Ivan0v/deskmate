@@ -1,3 +1,4 @@
+import { request } from './api';
 import type { School } from './schools';
 import { initData } from './telegram';
 
@@ -24,18 +25,6 @@ export interface Result {
   level: string;
 }
 
-// the API answers errors with {detail: 'code'}: 'school', 'no_student', 'unanswered'
-export class ApiError extends Error {
-  status: number;
-  code: string;
-
-  constructor(status: number, code: string) {
-    super(`${status} ${code}`);
-    this.status = status;
-    this.code = code;
-  }
-}
-
 async function call<T>(slug: string, path: string, method = 'GET', body?: unknown): Promise<T> {
   const headers: Record<string, string> = {};
   // inside Telegram the signed initData says who the student is, outside a cookie does
@@ -45,16 +34,14 @@ async function call<T>(slug: string, path: string, method = 'GET', body?: unknow
     headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(`/api/mini/${encodeURIComponent(slug)}${path}`, init);
-  if (!response.ok) {
-    const error = (await response.json().catch(() => ({}))) as { detail?: string };
-    throw new ApiError(response.status, error.detail ?? '');
-  }
-  return (await response.json()) as T;
+  return request(`/api/mini/${encodeURIComponent(slug)}${path}`, init);
 }
 
 // the student of the school: the Telegram user, or a guest kept by a cookie in a browser
-export function openApp(slug: string): Promise<{ school: School; student: Student; telegram: boolean }> {
+// questions: of the school's current test
+export function openApp(
+  slug: string,
+): Promise<{ school: School; student: Student; telegram: boolean; questions: number }> {
   return call(slug, '/open', 'POST');
 }
 

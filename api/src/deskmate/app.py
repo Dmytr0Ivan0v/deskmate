@@ -1,5 +1,6 @@
 """app: HTTP routes of the Deskmate API under /api."""
 
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -9,7 +10,7 @@ from fastapi import FastAPI, Request
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
-from deskmate import bots, db, mini, webhooks
+from deskmate import bots, dashboard, db, mini, sandbox, webhooks
 from deskmate.config import Config, School, load_config
 
 
@@ -50,13 +51,17 @@ async def close_resources(res: Resources) -> None:
 async def lifespan(app: FastAPI):
     res = await open_resources(load_config())
     app.state.res = res
+    # one API process, so one cleaner
+    sweeper = asyncio.create_task(sandbox.sweeper(res.sessions, res.config))
     yield
+    sweeper.cancel()
     await close_resources(res)
 
 
 # no /docs: the API serves the apps of this project only
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(mini.router)
+app.include_router(dashboard.router)
 app.include_router(webhooks.router)
 
 
