@@ -10,7 +10,7 @@ from redis.asyncio import Redis
 from sqlalchemy import Row, delete, exists, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from deskmate import attempts, browser, schools
+from deskmate import attempts, browser, events, schools
 from deskmate.config import Config
 from deskmate.levels import level_for
 from deskmate.models import Answer, Attempt, Group, Question, School, Student
@@ -116,18 +116,21 @@ async def create(session: AsyncSession, redis: Redis, config: Config, sid: str) 
     return school
 
 
-async def sweep(session: AsyncSession, browser_days: int, now: datetime) -> None:
+async def sweep(session: AsyncSession, browser_days: int, now: datetime) -> tuple[int, int]:
     # every row of a school goes with it, see models.py
-    await session.execute(delete(School).where(School.expires_at <= now))
+    sandboxes = await session.execute(delete(School).where(School.expires_at <= now))
     # a guest stays while taking tests; one idle as long as the cookie lives goes
     cutoff = now - timedelta(days=browser_days)
     busy = exists().where(Attempt.student_id == Student.id, Attempt.started_at >= cutoff)
-    await session.execute(delete(Student).where(Student.tg_id.is_(None), Student.created_at < cutoff, ~busy))
+    guests = await session.execute(delete(Student).where(Student.tg_id.is_(None), Student.created_at < cutoff, ~busy))
     await session.commit()
+    return sandboxes.rowcount, guests.rowcount
 
 
-async def sweeper(sessions: async_sessionmaker, config: Config) -> None:
+async def sweeper(sessions: async_sessionmaker, redis: Redis, config: Config) -> None:
     while True:
         async with sessions() as session:
-            await sweep(session, config.browser_days, datetime.now(UTC))
+            sandboxes, guests = await sweep(session, config.browser_days, datetime.now(UTC))
+        if sandboxes or guests:
+            await events.emit(redis, 'system', f'sweep -> {sandboxes} sandboxes, {guests} guests deleted')
         await asyncio.sleep(config.sandbox.sweep_minutes * 60)

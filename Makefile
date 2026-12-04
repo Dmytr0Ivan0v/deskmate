@@ -39,8 +39,9 @@ tunnel:
 	docker run --rm -it --net=host --env-file deploy/.env ngrok/ngrok:latest \
 		http 4325 --url $(shell sed -n 's/^PUBLIC_URL=//p' deploy/.env) --host-header=rewrite
 
+# an open event log would hold a reload forever: after 2 s uvicorn closes it, the browser reconnects
 api:
-	cd api && uv run --env-file ../deploy/.env uvicorn deskmate.app:app --reload --port 8051
+	cd api && uv run --env-file ../deploy/.env uvicorn deskmate.app:app --reload --port 8051 --timeout-graceful-shutdown 2
 
 # the outer page, http://127.0.0.1:4324
 site:

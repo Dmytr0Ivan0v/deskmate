@@ -14,7 +14,7 @@ from typing import Annotated
 from aiogram.types import MenuButtonWebApp, Update, WebAppInfo
 from fastapi import APIRouter, Header, HTTPException, Request, Response
 
-from deskmate import bots
+from deskmate import bots, events
 from deskmate.config import load_config
 
 router = APIRouter()
@@ -22,6 +22,14 @@ router = APIRouter()
 
 def webhook_url(public_url: str, bot_id: int) -> str:
     return f'{public_url}/api/telegram/{bot_id}'
+
+
+def kind_of(update: Update) -> str:
+    # a command by its name; any other text stays private
+    text = update.message.text if update.message else None
+    if text and text.startswith('/'):
+        return text.split()[0].split('@')[0][:32]
+    return update.event_type
 
 
 @router.post('/api/telegram/{bot_id}')
@@ -38,6 +46,7 @@ async def receive(
         raise HTTPException(404, 'bot')
     bot = res.bots[slug]
     update = Update.model_validate(await request.json(), context={'bot': bot})
+    await events.emit(res.redis, slug, f'telegram update -> {kind_of(update)}')
     await bots.dispatcher.feed_update(bot, update, slug=slug, sessions=res.sessions, public_url=res.public_url)
     return Response(status_code=200)
 

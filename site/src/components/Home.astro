@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from './Header.astro';
 import Footer from './Footer.astro';
+import Journal from './Journal.astro';
 import { dictFor } from '../i18n';
 
 const t = dictFor(Astro.currentLocale);
@@ -22,6 +23,7 @@ const t = dictFor(Astro.currentLocale);
       <p class="eyebrow">{t.hero.kicker}</p>
       <h1 class="prompt">deskmate</h1>
       <p class="lead">{t.hero.lead}</p>
+      <Journal t={t} />
     </section>
   </main>
   <Footer t={t} />
@@ -39,7 +41,7 @@ const t = dictFor(Astro.currentLocale);
 
   .lead {
     max-width: 60ch;
-    margin: 16px 0 0;
+    margin: 16px 0 32px;
     font-size: 18px;
     color: var(--muted);
   }

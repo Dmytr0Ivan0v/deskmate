@@ -70,6 +70,18 @@ definition and a Ukrainian translation for each word, `gpt-4o-mini-tts` read eac
 AI-generated. A teacher adds a deck in the sandbox as lines of `word - meaning`; those cards are read
 by the student's browser. What a student knows stays in their app.
 
+## Live log
+
+The terminal on the outer page shows what the server does for every visitor, as it happens:
+`harbor  answer 7/15 -> postgres`, `sandbox  deck add -> 3 cards`. A line names the school and the step,
+never a person: no names, no Telegram ids, no message text, no sandbox slugs
+([api/src/deskmate/events.py](api/src/deskmate/events.py)).
+
+Each step adds a line to a Redis stream capped at 200 lines. One background task in the API reads the stream
+and hands each line to every open page over Server-Sent Events, so a visitor costs a queue, not a Redis
+connection. A new page gets the last 20 lines; a page that lost the connection names the last line it has
+(`Last-Event-ID`) and gets only the ones it missed.
+
 ## Level test
 
 The test is a `.txt` file, the same format a teacher uploads in the dashboard

@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deskmate import attempts, browser, decks, sandbox
+from deskmate import attempts, browser, decks, events, sandbox
 from deskmate.access import BrowserCookie, Db, own_sandbox, sandbox_of
 from deskmate.levels import level_for
 from deskmate.models import Attempt, Deck, Group, Question, School, Student, Test
@@ -88,6 +88,7 @@ async def open_sandbox(request: Request, response: Response, session: Db, sid: B
     sid = sid or browser.new_sid()
     if school is None:
         school = await sandbox.create(session, res.redis, res.config, sid)
+        await events.record(request, school, f'sandbox open -> {res.config.sandbox.minutes} min, demo data')
     browser.give_cookie(response, sid, res.config.browser_days)
     return await overview(request, session, school, sid)
 
@@ -120,6 +121,7 @@ async def move(
         raise HTTPException(404, 'group')
     student.group_id = body.group_id
     await session.commit()
+    await events.record(request, school, 'student -> another group')
     return await overview(request, session, school, sid)
 
 
@@ -138,6 +140,7 @@ async def upload(request: Request, session: Db, school: Sandbox, name: str = '',
     try:
         parsed = parse_test(text)
     except FormatError as error:
+        await events.record(request, school, f'test upload .txt rejected -> line {error.line}')
         raise HTTPException(422, {'code': 'format', 'line': error.line, 'reason': error.reason}) from error
     if len(parsed.questions) > limits.max_questions:
         raise HTTPException(422, {'code': 'too_many', 'max': limits.max_questions})
@@ -146,6 +149,7 @@ async def upload(request: Request, session: Db, school: Sandbox, name: str = '',
         raise HTTPException(409, {'code': 'name_taken', 'name': test_name})
     await add_test(session, school.id, test_name, parsed.questions)
     await session.commit()
+    await events.record(request, school, f'test upload .txt -> {len(parsed.questions)} questions')
     return await overview(request, session, school, sid)
 
 
@@ -164,6 +168,7 @@ async def add_deck(body: NewDeck, request: Request, session: Db, school: Sandbox
     try:
         cards = decks.parse_cards(body.text)
     except FormatError as error:
+        await events.record(request, school, f'deck add rejected -> line {error.line}')
         raise HTTPException(422, {'code': 'format', 'line': error.line, 'reason': error.reason}) from error
     if len(cards) > limits.max_cards:
         raise HTTPException(422, {'code': 'too_many_cards', 'max': limits.max_cards})
@@ -171,6 +176,7 @@ async def add_deck(body: NewDeck, request: Request, session: Db, school: Sandbox
         raise HTTPException(409, {'code': 'name_taken', 'name': name})
     await decks.add_deck(session, school.id, name, cards)
     await session.commit()
+    await events.record(request, school, f'deck add -> {len(cards)} cards')
     return await overview(request, session, school, sid)
 
 

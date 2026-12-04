@@ -3,14 +3,14 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from aiogram import Bot
 from fastapi import FastAPI, Request
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 
-from deskmate import bots, dashboard, db, mini, sandbox, webhooks
+from deskmate import bots, dashboard, db, events, mini, sandbox, webhooks
 from deskmate.config import Config, School, load_config
 
 
@@ -23,6 +23,7 @@ class Resources:
     bots: dict[str, Bot]         # school slug -> its bot
     webhook_secret: str          # Telegram sends it with every update
     public_url: str              # https://deskmate.devspace.pp.ua, the Mini App button opens it
+    listeners: set = field(default_factory=set)  # a queue for every open event log
 
 
 async def open_resources(config: Config) -> Resources:
@@ -52,9 +53,11 @@ async def lifespan(app: FastAPI):
     res = await open_resources(load_config())
     app.state.res = res
     # one API process, so one cleaner
-    sweeper = asyncio.create_task(sandbox.sweeper(res.sessions, res.config))
+    sweeper = asyncio.create_task(sandbox.sweeper(res.sessions, res.redis, res.config))
+    relay = asyncio.create_task(events.relay(res.redis, res.listeners))
     yield
     sweeper.cancel()
+    relay.cancel()
     await close_resources(res)
 
 
@@ -63,6 +66,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 app.include_router(mini.router)
 app.include_router(dashboard.router)
 app.include_router(webhooks.router)
+app.include_router(events.router)
 
 
 @app.get('/api/health')

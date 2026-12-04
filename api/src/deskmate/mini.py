@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from deskmate import attempts, browser, decks, initdata, students
+from deskmate import attempts, browser, decks, events, initdata, students
 from deskmate.access import BrowserCookie, Db, school_of
 from deskmate.initdata import TelegramUser
 from deskmate.models import Attempt, Deck, Question, School, Student
@@ -82,6 +82,7 @@ async def open_app(
         user = telegram_user(request, school, authorization)
         student = await students.from_telegram(session, school.id, user.id, user.name)
         await session.commit()
+        await events.record(request, school, 'mini app open -> telegram')
         return await opened(session, school, student, telegram=True)
 
     sid = sid or browser.new_sid()
@@ -93,6 +94,7 @@ async def open_app(
         await session.commit()
     await browser.remember(res.redis, sid, school.id, student.id, res.config.browser_days)
     browser.give_cookie(response, sid, res.config.browser_days)
+    await events.record(request, school, 'mini app open -> browser')
     return await opened(session, school, student, telegram=False)
 
 
@@ -117,11 +119,14 @@ async def get_decks(session: Db, school: Annotated[School, Depends(school_of)]) 
 
 
 @router.get('/decks/{deck_id}')
-async def get_deck(deck_id: int, session: Db, school: Annotated[School, Depends(school_of)]) -> dict:
+async def get_deck(
+    deck_id: int, request: Request, session: Db, school: Annotated[School, Depends(school_of)],
+) -> dict:
     deck = await session.get(Deck, deck_id)
     if deck is None or deck.school_id != school.id:
         raise HTTPException(404, 'deck')
     cards = await decks.cards_of(session, deck.id)
+    await events.record(request, school, f'deck {deck.level or "of the teacher"} -> {len(cards)} cards')
     return {
         'id': deck.id,
         'name': deck.name,
@@ -136,13 +141,17 @@ class Start(BaseModel):
 
 
 @router.post('/attempts')
-async def start(body: Start, session: Db, student: Annotated[Student, Depends(student_of)]) -> dict:
+async def start(
+    body: Start, request: Request, session: Db, school: Annotated[School, Depends(school_of)],
+    student: Annotated[Student, Depends(student_of)],
+) -> dict:
     test = await attempts.current_test(session, student.school_id)
     if test is None or test.id != body.test_id:
         raise HTTPException(404, 'test')
     attempt = Attempt(student_id=student.id, test_id=test.id)
     session.add(attempt)
     await session.commit()
+    await events.record(request, school, f'test start -> {await attempts.size_of(session, test.id)} questions')
     return {'id': attempt.id}
 
 
@@ -152,7 +161,8 @@ class Choice(BaseModel):
 
 @router.put('/attempts/{attempt_id}/answers/{question_id}')
 async def put_answer(
-    question_id: int, body: Choice, session: Db, attempt: Annotated[Attempt, Depends(attempt_of)],
+    question_id: int, body: Choice, request: Request, session: Db, school: Annotated[School, Depends(school_of)],
+    attempt: Annotated[Attempt, Depends(attempt_of)],
 ) -> dict:
     if attempt.finished_at is not None:
         raise HTTPException(409, 'finished')
@@ -163,11 +173,16 @@ async def put_answer(
         raise HTTPException(400, 'choice')
     answered = await attempts.answer(session, attempt, question, body.choice)
     await session.commit()
+    total = await attempts.size_of(session, attempt.test_id)
+    await events.record(request, school, f'answer {answered}/{total} -> postgres')
     return {'answered': answered}
 
 
 @router.post('/attempts/{attempt_id}/finish')
-async def finish(request: Request, session: Db, attempt: Annotated[Attempt, Depends(attempt_of)]) -> dict:
+async def finish(
+    request: Request, session: Db, school: Annotated[School, Depends(school_of)],
+    attempt: Annotated[Attempt, Depends(attempt_of)],
+) -> dict:
     questions = await attempts.questions_of(session, attempt.test_id)
     if attempt.finished_at is None:
         choices = await attempts.choices_of(session, attempt.id)
@@ -175,6 +190,7 @@ async def finish(request: Request, session: Db, attempt: Annotated[Attempt, Depe
             raise HTTPException(409, 'unanswered')
         attempts.finish(attempt, questions, choices, request.app.state.res.config.levels)
         await session.commit()
+        await events.record(request, school, f'result {attempt.level} ({attempt.right}/{len(questions)}) -> postgres')
     return {'right': attempt.right, 'total': len(questions), 'level': attempt.level}
 
 
@@ -187,6 +203,7 @@ async def pdf(
     if attempt.finished_at is None:
         raise HTTPException(409, 'unfinished')
     content = await attempts.pdf_of(session, school, student, attempt, lang, request.app.state.res.config.pdf_font)
+    await events.record(request, school, f'pdf {attempt.level} -> download')
     return attempts.download(content, pdf_name(school.slug, attempt.level))
 
 
@@ -213,5 +230,6 @@ async def send(
         # the student has blocked the bot, or Telegram is down: the app offers to try again
         raise HTTPException(502, 'telegram') from error
     attempt.sent_at = datetime.now(UTC)
+    await events.record(request, school, f'pdf {attempt.level} -> telegram chat')
     await session.commit()
     return {'sent': True}
