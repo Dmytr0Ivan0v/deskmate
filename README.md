@@ -25,7 +25,7 @@ Needs uv, Node 24 and Docker.
 cp deploy/.env.example deploy/.env    # fill in the passwords
 make install
 make infra                            # postgres and redis
-make migrate seed                     # tables, two schools, the level test
+make migrate seed                     # tables, two schools, the level test and the decks
 make api                              # http://127.0.0.1:8051/api/health
 make app                              # http://127.0.0.1:4325/mini/?school=maple and /dashboard/
 make site                             # http://127.0.0.1:4324
@@ -59,6 +59,16 @@ shows up in the dashboard.
 
 A browser teaches only the sandbox it made. Every row of a school is deleted with it (`ON DELETE CASCADE`);
 a background task in the API deletes expired sandboxes and guests idle for a week.
+
+## Flashcards
+
+Every school starts with five ready decks, one per level from A1 to C1
+([api/content/decks.yaml](api/content/decks.yaml)). I chose the words; the backs and the audio were made
+once by [api/scripts/make_decks.py](api/scripts/make_decks.py) (`make decks`): `gpt-6-luna` wrote an English
+definition and a Ukrainian translation for each word, `gpt-4o-mini-tts` read each word to an mp3 in
+`app/public/audio/`. I checked the result by hand; the app itself calls no model. The Mini App says the voice is
+AI-generated. A teacher adds a deck in the sandbox as lines of `word - meaning`; those cards are read
+by the student's browser. What a student knows stays in their app.
 
 ## Level test
 

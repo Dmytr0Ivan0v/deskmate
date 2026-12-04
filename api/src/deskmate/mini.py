@@ -15,10 +15,10 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from deskmate import attempts, browser, initdata, students
+from deskmate import attempts, browser, decks, initdata, students
 from deskmate.access import BrowserCookie, Db, school_of
 from deskmate.initdata import TelegramUser
-from deskmate.models import Attempt, Question, School, Student
+from deskmate.models import Attempt, Deck, Question, School, Student
 from deskmate.report import caption, pdf_name, render
 
 router = APIRouter(prefix='/api/mini/{slug}')
@@ -106,6 +106,28 @@ async def get_test(session: Db, school: Annotated[School, Depends(school_of)]) -
         'id': test.id,
         'name': test.name,
         'questions': [{'id': q.id, 'number': q.number, 'text': q.text, 'options': q.options} for q in questions],
+    }
+
+
+@router.get('/decks')
+async def get_decks(session: Db, school: Annotated[School, Depends(school_of)]) -> list[dict]:
+    # like the test, the decks are the school's, not a student's: what a student knows stays in their app
+    return [{'id': d.id, 'name': d.name, 'level': d.level, 'cards': count}
+            for d, count in await decks.decks_of(session, school.id)]
+
+
+@router.get('/decks/{deck_id}')
+async def get_deck(deck_id: int, session: Db, school: Annotated[School, Depends(school_of)]) -> dict:
+    deck = await session.get(Deck, deck_id)
+    if deck is None or deck.school_id != school.id:
+        raise HTTPException(404, 'deck')
+    cards = await decks.cards_of(session, deck.id)
+    return {
+        'id': deck.id,
+        'name': deck.name,
+        'level': deck.level,
+        'cards': [{'id': c.id, 'term': c.term, 'meaning': c.meaning, 'translation': c.translation, 'audio': c.audio}
+                  for c in cards],
     }
 
 

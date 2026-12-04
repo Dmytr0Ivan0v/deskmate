@@ -13,7 +13,8 @@
     school,
     questions,
     onstart,
-  }: { t: Dict; school: School; questions: number; onstart: () => void } = $props();
+    ondecks,
+  }: { t: Dict; school: School; questions: number; onstart: () => void; ondecks: () => void } = $props();
 </script>
 
 <header class="band">
@@ -67,7 +68,7 @@
         <span class="sound"><Volume2 size={18} /></span>
       </div>
     </div>
-    <button class="button secondary" type="button">{t.mini.cards.open}</button>
+    <button class="button secondary" type="button" onclick={ondecks}>{t.mini.cards.open}</button>
   </section>
 </main>
 

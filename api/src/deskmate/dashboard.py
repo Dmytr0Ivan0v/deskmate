@@ -8,10 +8,10 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from deskmate import attempts, browser, sandbox
+from deskmate import attempts, browser, decks, sandbox
 from deskmate.access import BrowserCookie, Db, own_sandbox, sandbox_of
 from deskmate.levels import level_for
-from deskmate.models import Attempt, Group, Question, School, Student, Test
+from deskmate.models import Attempt, Deck, Group, Question, School, Student, Test
 from deskmate.report import pdf_name
 from deskmate.tests import FormatError, add_test, parse_test
 
@@ -72,6 +72,10 @@ async def overview(request: Request, session: AsyncSession, school: School, sid:
         'tests': [
             {'id': t.id, 'name': t.name, 'questions': count, 'created_at': t.created_at, 'current': i == 0}
             for i, (t, count) in enumerate(tests)
+        ],
+        'decks': [
+            {'id': d.id, 'name': d.name, 'level': d.level, 'cards': count, 'created_at': d.created_at}
+            for d, count in await decks.decks_of(session, school.id)
         ],
     }
 
@@ -141,6 +145,31 @@ async def upload(request: Request, session: Db, school: Sandbox, name: str = '',
     if await session.scalar(select(Test.id).where(Test.school_id == school.id, Test.name == test_name)):
         raise HTTPException(409, {'code': 'name_taken', 'name': test_name})
     await add_test(session, school.id, test_name, parsed.questions)
+    await session.commit()
+    return await overview(request, session, school, sid)
+
+
+class NewDeck(BaseModel):
+    name: str
+    text: str                    # one card per line: 'word - meaning'
+
+
+@router.post('/decks')
+async def add_deck(body: NewDeck, request: Request, session: Db, school: Sandbox, sid: BrowserCookie = None) -> dict:
+    # by hand, no model: the cards have no mp3, the student's browser reads them aloud
+    limits = request.app.state.res.config.sandbox
+    name = body.name.strip()[:80]
+    if not name:
+        raise HTTPException(422, {'code': 'no_name'})
+    try:
+        cards = decks.parse_cards(body.text)
+    except FormatError as error:
+        raise HTTPException(422, {'code': 'format', 'line': error.line, 'reason': error.reason}) from error
+    if len(cards) > limits.max_cards:
+        raise HTTPException(422, {'code': 'too_many_cards', 'max': limits.max_cards})
+    if await session.scalar(select(Deck.id).where(Deck.school_id == school.id, Deck.name == name)):
+        raise HTTPException(409, {'code': 'name_taken', 'name': name})
+    await decks.add_deck(session, school.id, name, cards)
     await session.commit()
     return await overview(request, session, school, sid)
 

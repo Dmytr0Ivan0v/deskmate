@@ -1,6 +1,6 @@
 DEV = docker compose -f deploy/docker-compose.yml
 
-.PHONY: install infra down migrate migration seed webhooks tunnel api site app test check build
+.PHONY: install infra down migrate migration seed decks webhooks tunnel api site app test check build
 
 install:
 	cd api && uv sync
@@ -24,6 +24,10 @@ migration:
 # the schools of config.yaml with the level test; safe to run again
 seed:
 	cd api && uv run --env-file ../deploy/.env python -m deskmate.seed
+
+# the ready decks: backs by a model, terms read to mp3; once, with OPENAI_API_KEY in deploy/.env
+decks:
+	cd api && uv run --env-file ../deploy/.env python scripts/make_decks.py
 
 # make webhooks c=set|info|delete; set points both bots at PUBLIC_URL, info shows Telegram's last delivery error
 webhooks:

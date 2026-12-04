@@ -33,6 +33,14 @@ export interface Test {
   current: boolean; // the newest: the one students take
 }
 
+export interface Deck {
+  id: number;
+  name: string;
+  level: string | null; // a ready deck's level; null: the teacher's own
+  cards: number;
+  created_at: string;
+}
+
 export interface Board {
   school: School & { expires_at: string };
   stats: { students: number; groups: number; taken: number; level: string | null };
@@ -40,6 +48,7 @@ export interface Board {
   students: Student[];
   results: Result[]; // the newest first
   tests: Test[];
+  decks: Deck[]; // the ready ones by level, then the teacher's
 }
 
 const API = '/api/dashboard';
@@ -72,6 +81,15 @@ export function uploadTest(file: File): Promise<Board> {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
     body: file,
+  });
+}
+
+// by hand, one card per line: 'word - meaning'
+export function addDeck(name: string, text: string): Promise<Board> {
+  return request(`${API}/decks`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, text }),
   });
 }
 

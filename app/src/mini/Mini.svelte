@@ -4,6 +4,8 @@
   import { openApp, type Result as Outcome } from '../lib/mini';
   import { paintSchool } from '../lib/schools';
   import { startTelegram } from '../lib/telegram';
+  import Deck from './Deck.svelte';
+  import Decks from './Decks.svelte';
   import Home from './Home.svelte';
   import Result from './Result.svelte';
   import Test from './Test.svelte';
@@ -18,7 +20,8 @@
     return o;
   });
 
-  let screen = $state<'home' | 'test' | 'result'>('home');
+  let screen = $state<'home' | 'test' | 'result' | 'decks' | 'deck'>('home');
+  let deck = $state(0);
   let attempt = $state(0);
   let result = $state<Outcome | null>(null);
 
@@ -33,7 +36,19 @@
     <p class="muted status">{t.loading}</p>
   {:then { school, telegram, questions }}
     {#if screen === 'home'}
-      <Home {t} {school} {questions} onstart={() => show('test')} />
+      <Home {t} {school} {questions} onstart={() => show('test')} ondecks={() => show('decks')} />
+    {:else if screen === 'decks'}
+      <Decks
+        {t}
+        {slug}
+        onexit={() => show('home')}
+        onopen={(id) => {
+          deck = id;
+          show('deck');
+        }}
+      />
+    {:else if screen === 'deck'}
+      <Deck {t} {slug} {deck} onexit={() => show('decks')} />
     {:else if screen === 'test'}
       <Test
         {t}

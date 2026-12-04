@@ -1,0 +1,259 @@
+# The ready decks every school starts with, one per level.
+# I choose the words; make decks writes each back (meaning, translation) and reads the term to an mp3.
+# A card that has them keeps them, so corrections made here survive the next run.
+decks:
+- level: A1
+  name: First words
+  cards:
+  - term: apple
+    meaning: a round fruit with smooth skin and firm white flesh
+    translation: яблуко
+    audio: apple.mp3
+  - term: family
+    meaning: a group of people who are related to each other
+    translation: сім'я
+    audio: family.mp3
+  - term: kitchen
+    meaning: a room where food is prepared and cooked
+    translation: кухня
+    audio: kitchen.mp3
+  - term: morning
+    meaning: the early part of the day before noon
+    translation: ранок
+    audio: morning.mp3
+  - term: teacher
+    meaning: a person whose job is helping students learn
+    translation: учитель, викладач
+    audio: teacher.mp3
+  - term: cheap
+    meaning: costing little money
+    translation: дешевий
+    audio: cheap.mp3
+  - term: happy
+    meaning: feeling pleased and glad
+    translation: щасливий
+    audio: happy.mp3
+  - term: buy
+    meaning: to get something by paying money for it
+    translation: купувати
+    audio: buy.mp3
+  - term: sleep
+    meaning: to rest with your eyes closed and your body inactive
+    translation: спати
+    audio: sleep.mp3
+  - term: rain
+    meaning: water that falls from clouds
+    translation: дощ
+    audio: rain.mp3
+  - term: ticket
+    meaning: a paper or card that lets you travel or enter somewhere
+    translation: квиток
+    audio: ticket.mp3
+  - term: friend
+    meaning: a person you know and like
+    translation: друг, подруга
+    audio: friend.mp3
+- level: A2
+  name: Everyday life
+  cards:
+  - term: borrow
+    meaning: to take something and return it later
+    translation: позичати
+    audio: borrow.mp3
+  - term: journey
+    meaning: a trip from one place to another
+    translation: подорож
+    audio: journey.mp3
+  - term: neighbour
+    meaning: a person who lives near you
+    translation: сусід
+    audio: neighbour.mp3
+  - term: recipe
+    meaning: instructions for making a dish
+    translation: рецепт
+    audio: recipe.mp3
+  - term: invite
+    meaning: to ask someone to come somewhere
+    translation: запрошувати
+    audio: invite.mp3
+  - term: lonely
+    meaning: sad because you are alone
+    translation: самотній
+    audio: lonely.mp3
+  - term: luggage
+    meaning: bags and cases for a trip
+    translation: багаж
+    audio: luggage.mp3
+  - term: crowded
+    meaning: full of people
+    translation: переповнений
+    audio: crowded.mp3
+  - term: celebrate
+    meaning: to do something special for a happy event
+    translation: святкувати
+    audio: celebrate.mp3
+  - term: cough
+    meaning: a sudden push of air from your throat
+    translation: кашель
+    audio: cough.mp3
+  - term: receipt
+    meaning: a paper showing that you paid for something
+    translation: чек, квитанція
+    audio: receipt.mp3
+  - term: brave
+    meaning: not afraid to face danger or difficulty
+    translation: хоробрий
+    audio: brave.mp3
+- level: B1
+  name: Work and study
+  cards:
+  - term: achieve
+    meaning: to succeed in doing something
+    translation: досягати
+    audio: achieve.mp3
+  - term: appointment
+    meaning: an arrangement to meet someone at a particular time
+    translation: запис, домовлена зустріч
+    audio: appointment.mp3
+  - term: convenient
+    meaning: suitable for your needs and easy to use
+    translation: зручний
+    audio: convenient.mp3
+  - term: deadline
+    meaning: the latest time by which something must be finished
+    translation: крайній термін, дедлайн
+    audio: deadline.mp3
+  - term: generous
+    meaning: willing to give money, help, or time
+    translation: щедрий
+    audio: generous.mp3
+  - term: opportunity
+    meaning: a chance to do something useful or enjoyable
+    translation: можливість
+    audio: opportunity.mp3
+  - term: persuade
+    meaning: to make someone agree to do or believe something
+    translation: переконувати
+    audio: persuade.mp3
+  - term: reluctant
+    meaning: unwilling or not wanting to do something
+    translation: неохочий
+    audio: reluctant.mp3
+  - term: rely on
+    meaning: to trust someone or something to do what you need
+    translation: покладатися на
+    audio: rely-on.mp3
+  - term: schedule
+    meaning: a plan showing times when things will happen
+    translation: розклад
+    audio: schedule.mp3
+  - term: take part
+    meaning: to join in an activity
+    translation: брати участь
+    audio: take-part.mp3
+  - term: worth
+    meaning: having enough value or usefulness
+    translation: вартий
+    audio: worth.mp3
+- level: B2
+  name: Ideas and arguments
+  cards:
+  - term: anticipate
+    meaning: to expect something to happen and prepare for it
+    translation: передбачати, очікувати
+    audio: anticipate.mp3
+  - term: assumption
+    meaning: a belief accepted as true without proof
+    translation: припущення
+    audio: assumption.mp3
+  - term: cope with
+    meaning: to deal successfully with a difficult situation
+    translation: справлятися з
+    audio: cope-with.mp3
+  - term: consistent
+    meaning: always behaving or happening in the same way
+    translation: послідовний, стабільний
+    audio: consistent.mp3
+  - term: drawback
+    meaning: a feature that makes something less useful or attractive
+    translation: недолік
+    audio: drawback.mp3
+  - term: emphasise
+    meaning: to give special importance to something when speaking or writing
+    translation: наголошувати
+    audio: emphasise.mp3
+  - term: feasible
+    meaning: possible and practical to do
+    translation: здійсненний
+    audio: feasible.mp3
+  - term: outcome
+    meaning: the result of an action or event
+    translation: результат
+    audio: outcome.mp3
+  - term: run out of
+    meaning: to use all of something so that none remains
+    translation: вичерпати запас
+    audio: run-out-of.mp3
+  - term: straightforward
+    meaning: simple and easy to understand or do
+    translation: простий, зрозумілий
+    audio: straightforward.mp3
+  - term: sustainable
+    meaning: able to continue without causing serious harm to the environment
+    translation: сталий
+    audio: sustainable.mp3
+  - term: thorough
+    meaning: careful and complete, with attention to every detail
+    translation: ретельний
+    audio: thorough.mp3
+- level: C1
+  name: Precise English
+  cards:
+  - term: ambiguous
+    meaning: having more than one possible meaning or interpretation
+    translation: двозначний, неоднозначний
+    audio: ambiguous.mp3
+  - term: complacent
+    meaning: too satisfied with yourself to notice possible dangers or problems
+    translation: самовдоволений
+    audio: complacent.mp3
+  - term: compelling
+    meaning: so convincing or interesting that it holds your attention
+    translation: переконливий, захопливий
+    audio: compelling.mp3
+  - term: deteriorate
+    meaning: to become worse in quality, condition, or strength
+    translation: погіршуватися
+    audio: deteriorate.mp3
+  - term: discrepancy
+    meaning: a difference between things that should be the same
+    translation: розбіжність
+    audio: discrepancy.mp3
+  - term: elaborate
+    meaning: detailed and carefully developed
+    translation: докладний, ретельно розроблений
+    audio: elaborate.mp3
+  - term: inevitable
+    meaning: certain to happen and impossible to avoid
+    translation: неминучий
+    audio: inevitable.mp3
+  - term: meticulous
+    meaning: extremely careful about details and accuracy
+    translation: скрупульозний, ретельний
+    audio: meticulous.mp3
+  - term: notwithstanding
+    meaning: despite something; without being prevented by it
+    translation: незважаючи на
+    audio: notwithstanding.mp3
+  - term: pragmatic
+    meaning: dealing with problems in a practical, realistic way
+    translation: прагматичний
+    audio: pragmatic.mp3
+  - term: scrutiny
+    meaning: careful and detailed examination
+    translation: ретельна перевірка, пильна увага
+    audio: scrutiny.mp3
+  - term: undermine
+    meaning: to gradually weaken someone's confidence, authority, or effectiveness
+    translation: підривати
+    audio: undermine.mp3

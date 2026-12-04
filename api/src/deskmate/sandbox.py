@@ -102,7 +102,7 @@ async def create(session: AsyncSession, redis: Redis, config: Config, sid: str) 
     now = datetime.now(UTC)
     rows = await visitor_attempts(session, redis, sid)
     school = await schools.open_school(
-        session, f'demo-{secrets.token_hex(4)}', config.sandbox.name, accent_of(rows, config), schools.level_test(config),
+        session, f'demo-{secrets.token_hex(4)}', config.sandbox.name, accent_of(rows, config), schools.start_of(config),
         expires_at=now + timedelta(minutes=config.sandbox.minutes))
     test = await attempts.current_test(session, school.id)
     questions = await attempts.questions_of(session, test.id)

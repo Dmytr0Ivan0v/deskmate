@@ -4,12 +4,14 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import FileText from '@lucide/svelte/icons/file-text';
   import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+  import Layers from '@lucide/svelte/icons/layers';
   import Smartphone from '@lucide/svelte/icons/smartphone';
   import Users from '@lucide/svelte/icons/users';
   import UsersRound from '@lucide/svelte/icons/users-round';
   import { studentAppUrl, type Board } from '../lib/dashboard';
   import { fill, type Dict, type Lang } from '../lib/i18n';
   import SchoolMark from '../lib/SchoolMark.svelte';
+  import Decks from './Decks.svelte';
   import Groups from './Groups.svelte';
   import Results from './Results.svelte';
   import Students from './Students.svelte';
@@ -23,13 +25,14 @@
     onreload,
   }: { t: Dict; lang: Lang; board: Board; onchange: (board: Board) => void; onreload: () => void } = $props();
 
-  type Section = 'students' | 'groups' | 'results' | 'tests';
-  const sections: Section[] = ['students', 'groups', 'results', 'tests'];
+  type Section = 'students' | 'groups' | 'results' | 'tests' | 'decks';
+  const sections: Section[] = ['students', 'groups', 'results', 'tests', 'decks'];
   const ICONS: Record<Section, typeof Users> = {
     students: Users,
     groups: UsersRound,
     results: ChartColumn,
     tests: FileText,
+    decks: Layers,
   };
   let current = $state<Section>('students');
 
@@ -67,7 +70,11 @@
         <button
           type="button"
           aria-current={section === current ? 'page' : undefined}
-          onclick={() => (current = section)}
+          onclick={(event) => {
+            current = section;
+            // on a phone the tabs scroll sideways: keep the chosen one in sight
+            event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }}
         >
           <Icon size={18} aria-hidden="true" />
           {t.dashboard.sections[section]}
@@ -118,8 +125,10 @@
       <Groups {t} {board} />
     {:else if current === 'results'}
       <Results {t} {lang} {board} />
-    {:else}
+    {:else if current === 'tests'}
       <Tests {t} {lang} {board} {onchange} />
+    {:else}
+      <Decks {t} {lang} {board} {onchange} />
     {/if}
   </main>
 </div>
@@ -308,9 +317,10 @@
       scrollbar-width: none;
     }
 
-    /* four tabs fit in 400 px without the icons */
+    /* without the icons; the row scrolls sideways when the tabs are wider than the phone */
     nav button {
-      padding: 8px 12px;
+      padding: 8px 10px;
+      font-size: 14px;
       white-space: nowrap;
     }
 

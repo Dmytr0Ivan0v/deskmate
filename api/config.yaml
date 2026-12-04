@@ -15,6 +15,8 @@ schools:
 
 # the test every new school starts with, in the format teachers upload
 level_test: content/level-test.txt
+# the flashcard decks every new school starts with, one per level; make decks fills them in
+decks: content/decks.yaml
 
 # the share of right answers a level needs; below A2 is A1.
 # 15 questions, three per level: A2 from 4 right, B1 from 7, B2 from 10, C1 from 13
@@ -39,6 +41,8 @@ sandbox:
   # an uploaded .txt test
   upload_kb: 64
   max_questions: 50
+  # a teacher's own deck
+  max_cards: 30
 
 pdf:
   font: fonts/Inter.ttf

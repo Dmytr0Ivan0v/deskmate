@@ -69,3 +69,33 @@ export function pdfUrl(slug: string, attempt: number, lang: string): string {
 export function sendPdf(slug: string, attempt: number, lang: string): Promise<{ sent: boolean }> {
   return call(slug, `/attempts/${attempt}/send?lang=${lang}`, 'POST');
 }
+
+export interface DeckSummary {
+  id: number;
+  name: string;
+  level: string | null; // a ready deck's level; null: the teacher's own
+  cards: number;
+}
+
+export interface Card {
+  id: number;
+  term: string;
+  meaning: string;
+  translation: string | null;
+  audio: string | null; // an mp3 under /audio/, made by an AI voice; null: the browser reads the term
+}
+
+export interface Deck {
+  id: number;
+  name: string;
+  level: string | null;
+  cards: Card[];
+}
+
+export function getDecks(slug: string): Promise<DeckSummary[]> {
+  return call(slug, '/decks');
+}
+
+export function getDeck(slug: string, deck: number): Promise<Deck> {
+  return call(slug, `/decks/${deck}`);
+}

@@ -29,12 +29,14 @@ class Sandbox:
     demo: Path                   # .yaml with the made-up groups and students
     upload_kb: int
     max_questions: int
+    max_cards: int
 
 
 @dataclass(frozen=True)
 class Config:
     schools: tuple[School, ...]
     level_test: Path             # .txt in the upload format
+    decks: Path                  # .yaml with the ready decks
     levels: dict[str, float]     # level -> share of right answers, see levels.py
     browser_days: int
     pdf_font: Path
@@ -58,6 +60,7 @@ def load_config(path: Path | None = None) -> Config:
     return Config(
         schools=schools,
         level_test=(path.parent / raw['level_test']).resolve(),
+        decks=(path.parent / raw['decks']).resolve(),
         levels=raw['levels'],
         browser_days=raw['browser']['session_days'],
         pdf_font=(path.parent / raw['pdf']['font']).resolve(),

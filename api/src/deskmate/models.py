@@ -1,4 +1,4 @@
-"""models: the PostgreSQL tables of schools, their students and level tests."""
+"""models: the PostgreSQL tables of schools, their students, level tests and flashcard decks."""
 
 from datetime import datetime
 from typing import ClassVar
@@ -88,3 +88,27 @@ class Answer(Base):
     attempt_id: Mapped[int] = mapped_column(ForeignKey('attempts.id', ondelete='CASCADE'), primary_key=True)
     question_id: Mapped[int] = mapped_column(ForeignKey('questions.id', ondelete='CASCADE'), primary_key=True)
     choice: Mapped[str]                      # a key of the question's options
+
+
+class Deck(Base):
+    __tablename__ = 'decks'
+    __table_args__ = (UniqueConstraint('school_id', 'name'),)
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    school_id: Mapped[int] = mapped_column(ForeignKey('schools.id', ondelete='CASCADE'), index=True)
+    name: Mapped[str]
+    level: Mapped[str | None]                # a ready deck's CEFR level; None: the teacher's own
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Card(Base):
+    __tablename__ = 'cards'
+    __table_args__ = (UniqueConstraint('deck_id', 'number'),)
+
+    id: Mapped[int] = mapped_column(Identity(always=True), primary_key=True)
+    deck_id: Mapped[int] = mapped_column(ForeignKey('decks.id', ondelete='CASCADE'))
+    number: Mapped[int]                      # from 1, the order in the deck
+    term: Mapped[str]
+    meaning: Mapped[str]                     # the back: an English definition, or what the teacher wrote
+    translation: Mapped[str | None]          # Ukrainian, in the ready decks
+    audio: Mapped[str | None]                # an mp3 under /audio/ of the app; None: the browser's voice reads it
