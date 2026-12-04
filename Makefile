@@ -1,6 +1,6 @@
 DEV = docker compose -f deploy/docker-compose.yml
 
-.PHONY: install infra down migrate migration seed webhooks api site app test check build
+.PHONY: install infra down migrate migration seed webhooks tunnel api site app test check build
 
 install:
 	cd api && uv sync
@@ -28,6 +28,12 @@ seed:
 # make webhooks c=set|info|delete; set points both bots at PUBLIC_URL, info shows Telegram's last delivery error
 webhooks:
 	cd api && uv run --env-file ../deploy/.env python -m deskmate.webhooks $(c)
+
+# PUBLIC_URL -> make app, so Telegram reaches the local webhooks and Mini App;
+# the Host header is rewritten to localhost, which Vite accepts
+tunnel:
+	docker run --rm -it --net=host --env-file deploy/.env ngrok/ngrok:latest \
+		http 4325 --url $(shell sed -n 's/^PUBLIC_URL=//p' deploy/.env) --host-header=rewrite
 
 api:
 	cd api && uv run --env-file ../deploy/.env uvicorn deskmate.app:app --reload --port 8051
