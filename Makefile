@@ -72,6 +72,7 @@ e2e:
 prod:
 	$(PROD) up -d --build
 
-# make prod-webhooks c=set|info|delete, in the running stack; see deploy/cloudflare.md
+# make prod-webhooks c=set|info|delete; see deploy/cloudflare.md.
+# A container of its own: a second aiogram process inside the running api would cross its memory limit.
 prod-webhooks:
-	$(PROD) exec api /opt/venv/bin/python -m deskmate.webhooks $(c)
+	$(PROD) run --rm --no-deps -T api /opt/venv/bin/python -m deskmate.webhooks $(c)
