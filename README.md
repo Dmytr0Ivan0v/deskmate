@@ -6,7 +6,7 @@ Two made-up schools, Maple English School and Harbor Language Studio, each with 
 A student takes a level test in the bot's Mini App and gets a PDF. On the teacher's side, a visitor gets a school
 of their own for an hour, with groups, students and results.
 
-Live: https://deskmate.devspace.pp.ua (in progress)
+Live: https://deskmate.devspace.pp.ua
 
 ## Layout
 

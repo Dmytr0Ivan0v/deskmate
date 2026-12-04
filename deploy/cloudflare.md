@@ -25,7 +25,7 @@ Telegram posts the updates of both bots to `https://deskmate.devspace.pp.ua/api/
 
 `make prod-webhooks c=set` points both bots at the server. Then write `/start` to each bot and run `make prod-webhooks c=info`: it prints Telegram's last delivery error per bot.
 
-- `last error: none` and the bot answers: nothing to do.
+- `last error: none` and the bot answers: nothing to do. So it was at the first deploy (2026-12-04), with Bot Fight Mode on.
 - `403 Forbidden` or a challenge page: Bot Fight Mode stops Telegram. In order of preference:
   1. Security > WAF > Tools > IP Access rules, action Allow, for Telegram's addresses. A request an IP Access rule matches skips Bot Fight Mode. The rules take IPv4 ranges only as `/24` or `/16`, so the two ranges become 20 rules: `149.154.160.0/24` ... `149.154.175.0/24` and `91.108.4.0/24` ... `91.108.7.0/24`. Telegram may change the ranges; the page above lists them.
   2. Bot Fight Mode off for the zone. The other projects in the zone lose its bot checks too.
