@@ -1,0 +1,22 @@
+# Only what the images are built from; secrets and local state never reach the build context.
+*
+!api/
+!app/
+!site/
+!deploy/nginx/
+
+api/.venv/
+api/tests/
+api/scripts/
+api/.pytest_cache/
+api/.ruff_cache/
+**/__pycache__/
+
+app/node_modules/
+app/dist/
+
+site/node_modules/
+site/dist/
+site/.astro/
+site/e2e/
+site/test-results/

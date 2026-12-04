@@ -20,8 +20,9 @@
     box-shadow: var(--shadow-accent);
   }
 
+  /* on the coloured band: white in any theme */
   .light {
-    background: var(--surface);
+    background: #ffffff;
     color: var(--accent-strong);
     box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
   }

@@ -1,11 +1,54 @@
-# Secrets and service URLs are in deploy/.env.
+# Paths are relative to this file. Secrets and service URLs are in deploy/.env.
 
 # the permanent schools; each one gets its own bot, sandbox schools are made per visitor.
-# accent: the school's colour in its apps; white text on it holds 4.5:1
+# accent: the school's colour in its apps and PDFs; white text on it holds 4.5:1.
+# bot_token_env: the variable in deploy/.env with the token BotFather gave
 schools:
   - slug: maple
     name: Maple English School
     accent: '#c2410c'
+    bot_token_env: MAPLE_BOT_TOKEN
   - slug: harbor
     name: Harbor Language Studio
     accent: '#0f766e'
+    bot_token_env: HARBOR_BOT_TOKEN
+
+# the test every new school starts with, in the format teachers upload
+level_test: content/level-test.txt
+# the flashcard decks every new school starts with, one per level; make decks fills them in
+decks: content/decks.yaml
+
+# the share of right answers a level needs; below A2 is A1.
+# 15 questions, three per level: A2 from 4 right, B1 from 7, B2 from 10, C1 from 13
+levels:
+  A2: 0.25
+  B1: 0.45
+  B2: 0.65
+  C1: 0.85
+
+browser:
+  # how long a visitor outside Telegram stays the same student; each visit renews it
+  session_days: 7
+
+# the school a visitor gets for the dashboard with one button, with made-up groups and results;
+# it has the colours of the school where the visitor took the test last
+sandbox:
+  name: Sandbox School
+  minutes: 60
+  # the cleaner deletes expired sandboxes and guests idle for session_days this often
+  sweep_minutes: 5
+  demo: content/sandbox.yaml
+  # an uploaded .txt test
+  upload_kb: 64
+  max_questions: 50
+  # a teacher's own deck
+  max_cards: 30
+  # at once on the server; one more gets 503 until the sweeper frees a place
+  max_live: 200
+
+pdf:
+  font: fonts/Inter.ttf
+
+telegram:
+  # older initData is refused: a Mini App left open longer has to be reopened from the bot
+  init_data_hours: 24

@@ -1,0 +1,242 @@
+---
+import type { Dict } from '../i18n/en';
+
+interface Props {
+  t: Dict;
+}
+
+const { t } = Astro.props;
+---
+
+<figure class="term journal" data-lang={t.lang} data-live={t.journal.live}>
+  <div class="bar mono">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="title" aria-hidden="true">tail -f events.log</span>
+    <span class="status"><span class="dot" aria-hidden="true"></span><span class="state">{t.journal.connecting}</span></span>
+  </div>
+  <!-- the list stays a list; the scroll box around it is the log, reachable from the keyboard -->
+  <div class="body mono" role="log" aria-label={t.journal.label} aria-live="off" tabindex="0"><ol></ol></div>
+  <p class="empty mono">{t.journal.empty}</p>
+  <figcaption>{t.journal.note}</figcaption>
+</figure>
+
+<script>
+  interface Entry {
+    at: number; // ms, when the API did it
+    school: string; // maple, harbor, sandbox or system
+    line: string;
+  }
+
+  const KEEP = 60; // lines on screen
+  const FRESH = 10_000; // a line younger than this lights up when it comes
+  const SCHOOLS = new Set(['maple', 'harbor', 'sandbox', 'system']);
+
+  const root = document.querySelector<HTMLElement>('.journal')!;
+  const box = root.querySelector<HTMLElement>('.body')!;
+  const list = box.querySelector<HTMLOListElement>('ol')!;
+  const state = root.querySelector<HTMLElement>('.state')!;
+  const connecting = state.textContent ?? '';
+  const time = new Intl.DateTimeFormat(root.dataset['lang'], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  });
+
+  function cell<K extends 'time' | 'span'>(tag: K, className: string, text: string) {
+    const node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  function add(entry: Entry) {
+    // follow the new lines unless the reader has scrolled up to an older one
+    const following = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+    const row = document.createElement('li');
+    const at = cell('time', 'at', time.format(entry.at));
+    at.dateTime = new Date(entry.at).toISOString();
+    const school = SCHOOLS.has(entry.school) ? entry.school : 'other';
+    row.append(at, cell('span', `school ${school}`, entry.school), cell('span', 'line', entry.line));
+    if (Date.now() - entry.at < FRESH) row.classList.add('fresh');
+    list.append(row);
+    while (list.children.length > KEEP) list.firstElementChild?.remove();
+    root.classList.add('filled');
+    if (following) box.scrollTop = box.scrollHeight;
+  }
+
+  function show(live: boolean) {
+    root.classList.toggle('live', live);
+    state.textContent = live ? (root.dataset['live'] ?? '') : connecting;
+  }
+
+  // on a lost connection the browser comes back by itself and names the last line it has
+  const source = new EventSource('/api/events');
+  source.addEventListener('open', () => show(true));
+  source.addEventListener('error', () => show(false));
+  source.addEventListener('message', (message) => add(JSON.parse(message.data) as Entry));
+</script>
+
+<style>
+  .term {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+    box-shadow:
+      0 0 0 1px var(--glow),
+      0 24px 80px -24px var(--glow);
+    overflow: hidden;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel-2);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .lights {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .lights i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--line);
+  }
+
+  .title {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .live .dot {
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* about fourteen lines; older ones scroll */
+  .body {
+    height: 22em;
+    margin: 0;
+    padding: 14px 16px;
+    overflow-y: auto;
+    scrollbar-color: var(--line) transparent;
+    scrollbar-width: thin;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .body:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .journal:not(.filled) .body {
+    display: none;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 20px 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .filled .empty {
+    display: none;
+  }
+
+  /* the rows come from the script, without the scope attribute */
+  .body :global(li) {
+    display: grid;
+    grid-template-columns: 9ch 8ch 1fr;
+    gap: 12px;
+    padding: 0 4px;
+  }
+
+  /* a bar at the edge, not a fill: the text keeps its contrast while the new line lights up */
+  .body :global(.fresh) {
+    animation: arrive 2.4s ease-out;
+  }
+
+  @keyframes arrive {
+    from {
+      box-shadow: inset 2px 0 var(--accent);
+    }
+  }
+
+  .body :global(.at) {
+    color: var(--muted);
+  }
+
+  .body :global(.school) {
+    color: var(--muted);
+  }
+
+  .body :global(.maple) {
+    color: var(--accent);
+  }
+
+  .body :global(.harbor) {
+    color: var(--accent-2);
+  }
+
+  .body :global(.line) {
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+
+  figcaption {
+    padding: 10px 16px;
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* on a phone the time goes: the school and the step need the width */
+  @media (max-width: 480px) {
+    .body :global(li) {
+      grid-template-columns: 8ch 1fr;
+      gap: 8px;
+    }
+
+    .body :global(.at) {
+      display: none;
+    }
+  }
+</style>

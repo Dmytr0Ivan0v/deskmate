@@ -12,15 +12,33 @@
   --muted: #5a6473;
   --accent: #2f5bea;
   --on-accent: #ffffff;
+  --danger: #b42318; /* 6:1 on --bg */
+  /* strong: a background under white text; ink: accent text on the soft shades, it follows --fg,
+     so it darkens on a light theme and lightens on a dark one */
   --accent-strong: color-mix(in oklab, var(--accent) 78%, black);
-  --accent-soft: color-mix(in srgb, var(--accent) 10%, white);
-  --accent-soft-2: color-mix(in srgb, var(--accent) 16%, white);
+  --accent-ink: color-mix(in oklab, var(--accent) 62%, var(--fg));
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  --accent-soft-2: color-mix(in srgb, var(--accent) 16%, var(--surface));
 
   --font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --radius: 16px;
   --radius-sm: 10px;
   --shadow: 0 1px 2px rgba(19, 26, 38, 0.05), 0 10px 28px -12px rgba(19, 26, 38, 0.18);
   --shadow-accent: 0 10px 22px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+/* inside Telegram the colours are the user's Telegram theme, light or dark; the school keeps its accent.
+   telegram-web-app.js sets the --tg-* variables */
+:root.telegram {
+  color-scheme: var(--tg-color-scheme, light);
+
+  --bg: var(--tg-theme-secondary-bg-color, #f4f5f8);
+  --surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+  --surface-2: color-mix(in srgb, var(--fg) 7%, var(--surface));
+  --line: var(--tg-theme-section-separator-color, color-mix(in srgb, var(--fg) 12%, var(--surface)));
+  --fg: var(--tg-theme-text-color, #131a26);
+  --muted: var(--tg-theme-hint-color, #5a6473);
+  --danger: var(--tg-theme-destructive-text-color, #b42318);
 }
 
 *,
@@ -30,6 +48,9 @@
 }
 
 html {
+  /* thin: in the phone frame of the outer page a wide bar eats the screen */
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -83,6 +104,10 @@ button {
   color: var(--muted);
 }
 
+.error {
+  color: var(--danger);
+}
+
 /* a square with an icon in the school's colour */
 .tile {
   display: grid;
@@ -92,7 +117,7 @@ button {
   height: 44px;
   border-radius: 12px;
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-ink);
 }
 
 .button {
@@ -111,8 +136,28 @@ button {
     transform 0.15s;
 }
 
+.button {
+  text-decoration: none;
+}
+
 .button:active {
   transform: translateY(1px);
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+  transform: none;
+}
+
+.button.ghost {
+  background: none;
+  color: var(--muted);
+}
+
+.button.ghost:hover {
+  color: var(--fg);
 }
 
 .button.primary {
@@ -121,17 +166,104 @@ button {
   box-shadow: var(--shadow-accent);
 }
 
-.button.primary:hover {
+.button.primary:hover:enabled,
+a.button.primary:hover {
   background: var(--accent-strong);
 }
 
 .button.secondary {
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-ink);
 }
 
-.button.secondary:hover {
+.button.secondary:hover:enabled,
+a.button.secondary:hover {
   background: var(--accent-soft-2);
+}
+
+/* the coloured top of a Mini App screen; the cards below ride up onto it */
+.band {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  gap: 8px;
+  padding: 20px 20px 64px;
+  border-radius: 0 0 28px 28px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22) 0 72px, transparent 73px),
+    radial-gradient(circle at 88% 100%, rgba(255, 255, 255, 0.1) 0 96px, transparent 97px),
+    linear-gradient(140deg, var(--accent), var(--accent-strong));
+  color: var(--on-accent);
+}
+
+.under-band {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  margin-top: -44px;
+  padding: 0 16px 24px;
+}
+
+/* the dashboard's lists; the card scrolls sideways when the table is wider than the window */
+.table-card {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.table th,
+.table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.table tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.table .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a small label next to a name: 'you', 'current' */
+.pill {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft-2);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: 1px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {

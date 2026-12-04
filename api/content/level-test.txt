@@ -1,0 +1,106 @@
+Name: Level test
+
+Question: My sister ___ a teacher.
+Answer: A. am
+Answer: B. is
+Answer: C. are
+Answer: D. be
+Correct: B
+
+Question: There ___ two apples on the table.
+Answer: A. is
+Answer: B. be
+Answer: C. are
+Answer: D. am
+Correct: C
+
+Question: ___ you like coffee?
+Answer: A. Does
+Answer: B. Are
+Answer: C. Is
+Answer: D. Do
+Correct: D
+
+Question: I ___ to the cinema last Saturday.
+Answer: A. go
+Answer: B. went
+Answer: C. have gone
+Answer: D. going
+Correct: B
+
+Question: This bag is ___ than that one.
+Answer: A. more heavy
+Answer: B. heavyer
+Answer: C. heavier
+Answer: D. most heavy
+Correct: C
+
+Question: We ___ dinner when the phone rang.
+Answer: A. had
+Answer: B. were having
+Answer: C. have
+Answer: D. are having
+Correct: B
+
+Question: If it rains tomorrow, we ___ at home.
+Answer: A. stay
+Answer: B. would stay
+Answer: C. will stay
+Answer: D. stayed
+Correct: C
+
+Question: She has lived in Kyiv ___ 2019.
+Answer: A. for
+Answer: B. since
+Answer: C. from
+Answer: D. during
+Correct: B
+
+Question: The bridge ___ in 1890.
+Answer: A. built
+Answer: B. is built
+Answer: C. was built
+Answer: D. has built
+Correct: C
+
+Question: I wish I ___ more time to travel last year.
+Answer: A. had
+Answer: B. would have
+Answer: C. have had
+Answer: D. had had
+Correct: D
+
+Question: By the time we arrived, the film ___.
+Answer: A. already started
+Answer: B. had already started
+Answer: C. has already started
+Answer: D. was already starting
+Correct: B
+
+Question: He denied ___ the window.
+Answer: A. to break
+Answer: B. break
+Answer: C. breaking
+Answer: D. broke
+Correct: C
+
+Question: ___ had I closed the door than the phone rang.
+Answer: A. Hardly
+Answer: B. No sooner
+Answer: C. Barely
+Answer: D. Scarcely
+Correct: B
+
+Question: The manager insisted that every employee ___ the training.
+Answer: A. attends
+Answer: B. attend
+Answer: C. attended
+Answer: D. will attend
+Correct: B
+
+Question: Her argument doesn't ___ water: the figures contradict it.
+Answer: A. hold
+Answer: B. keep
+Answer: C. carry
+Answer: D. bear
+Correct: A
