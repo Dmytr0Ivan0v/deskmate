@@ -99,7 +99,8 @@ Correct: B
 
 The level comes from the share of right answers (`levels` in [api/config.yaml](api/config.yaml)):
 for 15 questions, A2 from 4 right, B1 from 7, B2 from 10, C1 from 13.
-The PDF with the result uses [Inter](https://github.com/rsms/inter) (SIL Open Font License, `api/fonts/OFL.txt`).
+The PDF with the result uses [Inter](https://github.com/rsms/inter) (SIL Open Font License, `api/fonts/OFL.txt`):
+Regular and Bold, made once from the variable font by `api/scripts/make_fonts.py`.
 
 ## Production
 

@@ -87,14 +87,14 @@ def caption(report: Report, lang: str) -> str:
                                           total=len(report.questions))
 
 
-def render(report: Report, lang: str, font: Path) -> bytes:
+def render(report: Report, lang: str, fonts: dict[str, Path]) -> bytes:
     t = LABELS[lang]
     accent = rgb(report.accent)
     pdf = FPDF(format='A4')
     pdf.set_margins(MARGIN, MARGIN, MARGIN)
     pdf.set_auto_page_break(True, MARGIN)
-    pdf.add_font('Inter', '', font, variations={'wght': 400})
-    pdf.add_font('Inter', 'B', font, variations={'wght': 700})
+    for style, path in fonts.items():
+        pdf.add_font('Inter', style, path)
     pdf.set_title(f'{t["title"]}: {report.level}')
     pdf.add_page()
 

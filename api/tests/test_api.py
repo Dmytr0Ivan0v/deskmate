@@ -22,7 +22,7 @@ def broken_config(tmp_path, old, new):
 def test_config_loads():
     config = load_config()
     assert config.level_test.is_file()
-    assert config.pdf_font.is_file()
+    assert all(path.is_file() for path in config.pdf_fonts.values())
 
 
 def test_repeated_slug_fails(tmp_path):

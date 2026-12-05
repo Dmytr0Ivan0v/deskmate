@@ -47,7 +47,9 @@ sandbox:
   max_live: 200
 
 pdf:
-  font: fonts/Inter.ttf
+  # static Inter, made once by scripts/make_fonts.py
+  regular: fonts/Inter-Regular.ttf
+  bold: fonts/Inter-Bold.ttf
 
 telegram:
   # older initData is refused: a Mini App left open longer has to be reopened from the bot
