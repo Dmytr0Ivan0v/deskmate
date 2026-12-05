@@ -202,7 +202,7 @@ async def pdf(
 ) -> Response:
     if attempt.finished_at is None:
         raise HTTPException(409, 'unfinished')
-    content = await attempts.pdf_of(session, school, student, attempt, lang, request.app.state.res.config.pdf_font)
+    content = await attempts.pdf_of(session, school, student, attempt, lang, request.app.state.res.config.pdf_fonts)
     await events.record(request, school, f'pdf {attempt.level} -> download')
     return attempts.download(content, pdf_name(school.slug, attempt.level))
 
@@ -222,7 +222,7 @@ async def send(
     if attempt.finished_at is None:
         raise HTTPException(409, 'unfinished')
     report = await attempts.report_of(session, school, student, attempt)
-    content = await run_in_threadpool(render, report, lang, res.config.pdf_font)
+    content = await run_in_threadpool(render, report, lang, res.config.pdf_fonts)
     try:
         document = BufferedInputFile(content, pdf_name(school.slug, attempt.level))
         await res.bots[school.slug].send_document(student.tg_id, document, caption=caption(report, lang))

@@ -58,10 +58,10 @@ async def report_of(session: AsyncSession, school: School, student: Student, att
 
 
 async def pdf_of(
-    session: AsyncSession, school: School, student: Student, attempt: Attempt, lang: str, font: Path,
+    session: AsyncSession, school: School, student: Student, attempt: Attempt, lang: str, fonts: dict[str, Path],
 ) -> bytes:
     report = await report_of(session, school, student, attempt)
-    return await run_in_threadpool(render, report, lang, font)
+    return await run_in_threadpool(render, report, lang, fonts)
 
 
 def download(content: bytes, name: str) -> Response:

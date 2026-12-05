@@ -191,5 +191,5 @@ async def pdf(
     student = await session.get(Student, attempt.student_id) if attempt else None
     if student is None or student.school_id != school.id or attempt.finished_at is None:
         raise HTTPException(404, 'attempt')
-    content = await attempts.pdf_of(session, school, student, attempt, lang, request.app.state.res.config.pdf_font)
+    content = await attempts.pdf_of(session, school, student, attempt, lang, request.app.state.res.config.pdf_fonts)
     return attempts.download(content, pdf_name(school.slug, attempt.level))

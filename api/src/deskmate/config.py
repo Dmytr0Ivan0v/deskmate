@@ -40,7 +40,7 @@ class Config:
     decks: Path                  # .yaml with the ready decks
     levels: dict[str, float]     # level -> share of right answers, see levels.py
     browser_days: int
-    pdf_font: Path
+    pdf_fonts: dict[str, Path]   # fpdf2 style ('' or 'B') -> .ttf
     init_data_hours: int
     sandbox: Sandbox
 
@@ -64,7 +64,7 @@ def load_config(path: Path | None = None) -> Config:
         decks=(path.parent / raw['decks']).resolve(),
         levels=raw['levels'],
         browser_days=raw['browser']['session_days'],
-        pdf_font=(path.parent / raw['pdf']['font']).resolve(),
+        pdf_fonts={style: (path.parent / raw['pdf'][key]).resolve() for style, key in (('', 'regular'), ('B', 'bold'))},
         init_data_hours=raw['telegram']['init_data_hours'],
         sandbox=sandbox,
     )
