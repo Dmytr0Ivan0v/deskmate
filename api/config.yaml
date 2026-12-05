@@ -43,6 +43,9 @@ sandbox:
   max_questions: 50
   # a teacher's own deck
   max_cards: 30
+  # the teacher's own tests and decks in one sandbox; the level test and the ready decks don't count
+  max_tests: 5
+  max_decks: 5
   # at once on the server; one more gets 503 until the sweeper frees a place
   max_live: 200
 

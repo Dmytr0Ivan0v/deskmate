@@ -123,6 +123,18 @@ def test_upload_a_test(client):
     assert broken.json()['detail'] == {'code': 'format', 'line': 1, 'reason': 'a question needs at least two answers'}
 
 
+def test_a_sandbox_takes_five_tests_of_the_teacher(client):
+    open_sandbox(client)
+    quiz = 'Question: 2 + 2 = ?\nAnswer: A. 3\nAnswer: B. 4\nCorrect: B\n'
+    for i in range(5):
+        board = upload(client, quiz, f'quiz {i}.txt').json()
+    assert board['limits']['tests'] == 5
+    assert [t['own'] for t in board['tests']] == [True] * 5 + [False]
+    response = upload(client, quiz, 'one more.txt')
+    assert response.status_code == 409
+    assert response.json()['detail'] == {'code': 'too_many_tests', 'max': 5}
+
+
 def test_sweep_deletes_expired_sandboxes_and_idle_guests(client):
     slug = open_sandbox(client)['school']['slug']
     client.post('/api/mini/maple/open', headers={'Authorization': f'tma {init_data("maple")}'})

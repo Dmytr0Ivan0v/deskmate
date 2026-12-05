@@ -31,6 +31,7 @@ export interface Test {
   questions: number;
   created_at: string;
   current: boolean; // the newest: the one students take
+  own: boolean; // uploaded by the teacher; false: the level test the school started with
 }
 
 export interface Deck {
@@ -49,6 +50,7 @@ export interface Board {
   results: Result[]; // the newest first
   tests: Test[];
   decks: Deck[]; // the ready ones by level, then the teacher's
+  limits: { tests: number; decks: number }; // the most of the teacher's own in one sandbox
 }
 
 const API = '/api/dashboard';

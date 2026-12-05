@@ -30,6 +30,8 @@ class Sandbox:
     upload_kb: int
     max_questions: int
     max_cards: int
+    max_tests: int
+    max_decks: int
     max_live: int
 
 

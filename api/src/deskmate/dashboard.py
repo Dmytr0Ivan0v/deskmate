@@ -45,6 +45,9 @@ async def overview(request: Request, session: AsyncSession, school: School, sid:
     for a in results:
         latest.setdefault(a.student_id, a)
     you = await browser.student_of(request.app.state.res.redis, sid, school.id) if sid else None
+    limits = request.app.state.res.config.sandbox
+    # the level test every school starts with is the oldest
+    first = min(t.id for t, _ in tests)
     return {
         'school': {'slug': school.slug, 'name': school.name, 'accent': school.accent, 'expires_at': school.expires_at},
         'stats': {
@@ -70,13 +73,15 @@ async def overview(request: Request, session: AsyncSession, school: School, sid:
             for a in results
         ],
         'tests': [
-            {'id': t.id, 'name': t.name, 'questions': count, 'created_at': t.created_at, 'current': i == 0}
+            {'id': t.id, 'name': t.name, 'questions': count, 'created_at': t.created_at, 'current': i == 0,
+             'own': t.id != first}
             for i, (t, count) in enumerate(tests)
         ],
         'decks': [
             {'id': d.id, 'name': d.name, 'level': d.level, 'cards': count, 'created_at': d.created_at}
             for d, count in await decks.decks_of(session, school.id)
         ],
+        'limits': {'tests': limits.max_tests, 'decks': limits.max_decks},
     }
 
 
@@ -135,6 +140,10 @@ async def upload(request: Request, session: Db, school: Sandbox, name: str = '',
     body = await request.body()
     if len(body) > limits.upload_kb * 1024:
         raise HTTPException(413, {'code': 'too_big', 'kb': limits.upload_kb})
+    # all but the level test the school started with
+    own = await session.scalar(select(func.count()).select_from(Test).where(Test.school_id == school.id)) - 1
+    if own >= limits.max_tests:
+        raise HTTPException(409, {'code': 'too_many_tests', 'max': limits.max_tests})
     try:
         # editors on Windows start the file with a BOM
         text = body.decode('utf-8-sig')
@@ -165,6 +174,11 @@ class NewDeck(BaseModel):
 async def add_deck(body: NewDeck, request: Request, session: Db, school: Sandbox, sid: BrowserCookie = None) -> dict:
     # by hand, no model: the cards have no mp3, the student's browser reads them aloud
     limits = request.app.state.res.config.sandbox
+    own = await session.scalar(
+        select(func.count()).select_from(Deck).where(Deck.school_id == school.id, Deck.level.is_(None))
+    )
+    if own >= limits.max_decks:
+        raise HTTPException(409, {'code': 'too_many_decks', 'max': limits.max_decks})
     name = body.name.strip()[:80]
     if not name:
         raise HTTPException(422, {'code': 'no_name'})

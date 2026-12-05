@@ -15,6 +15,9 @@
 
   const PLACEHOLDER = 'bread - хліб\ncheese - сир\nwell-known - відомий';
 
+  const own = $derived(board.decks.filter((deck) => deck.level === null).length);
+  const full = $derived(own >= board.limits.decks);
+
   let name = $state('');
   let text = $state('');
   let adding = $state(false);
@@ -55,10 +58,14 @@
     <textarea rows="5" required placeholder={PLACEHOLDER} bind:value={text}></textarea>
   </label>
   <div class="actions">
-    <button class="button primary" type="submit" disabled={adding}>
+    <button class="button primary" type="submit" disabled={adding || full}>
       <Plus size={18} aria-hidden="true" />
       {adding ? t.dashboard.decks.adding : t.dashboard.decks.button}
     </button>
+    <p class="count muted">
+      {fill(t.dashboard.decks.count, { n: own, max: board.limits.decks })}
+      {#if full}{t.dashboard.decks.full}{/if}
+    </p>
     {#if message}
       <p class:error={message.error} role="status">{message.text}</p>
     {/if}
@@ -158,8 +165,12 @@
     font-weight: 600;
   }
 
-  .actions p:not(.error) {
+  .actions p:not(.error, .count) {
     color: var(--accent-ink);
+  }
+
+  .actions .count {
+    font-weight: 400;
   }
 
   td :global(.tag) {

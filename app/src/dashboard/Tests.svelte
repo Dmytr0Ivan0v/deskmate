@@ -19,6 +19,9 @@ Answer: B. goes
 Answer: C. going
 Correct: B`;
 
+  const own = $derived(board.tests.filter((test) => test.own).length);
+  const full = $derived(own >= board.limits.tests);
+
   let input = $state<HTMLInputElement>();
   let uploading = $state(false);
   let message = $state<{ text: string; error: boolean } | null>(null);
@@ -53,11 +56,15 @@ Correct: B`;
   </div>
   <pre>{SAMPLE}</pre>
   <div class="actions">
-    <button class="button primary" type="button" disabled={uploading} onclick={() => input?.click()}>
+    <button class="button primary" type="button" disabled={uploading || full} onclick={() => input?.click()}>
       <Upload size={18} aria-hidden="true" />
       {uploading ? t.dashboard.upload.uploading : t.dashboard.upload.button}
     </button>
     <input class="sr-only" type="file" accept=".txt,text/plain" tabindex="-1" bind:this={input} onchange={upload} />
+    <p class="count muted">
+      {fill(t.dashboard.upload.count, { n: own, max: board.limits.tests })}
+      {#if full}{t.dashboard.upload.full}{/if}
+    </p>
     {#if message}
       <p class:error={message.error} role="status">{message.text}</p>
     {/if}
@@ -131,7 +138,11 @@ Correct: B`;
     font-weight: 600;
   }
 
-  .actions p:not(.error) {
+  .actions p:not(.error, .count) {
     color: var(--accent-ink);
+  }
+
+  .actions .count {
+    font-weight: 400;
   }
 </style>

@@ -56,6 +56,7 @@ def test_the_teacher_adds_a_deck(client):
     assert 'Food' not in [d['name'] for d in client.get('/api/mini/maple/decks').json()]
 
     assert add_deck(client, 'Food', 'tea - чай').json()['detail'] == {'code': 'name_taken', 'name': 'Food'}
+
     broken = add_deck(client, 'Drinks', 'tea - чай\ncoffee')
     assert broken.status_code == 422
     assert broken.json()['detail'] == {'code': 'format', 'line': 2, 'reason': "expected 'word - meaning'"}
@@ -64,3 +65,13 @@ def test_the_teacher_adds_a_deck(client):
     client.cookies.clear()
     other = open_sandbox(client)['school']['slug']
     assert client.get(f'/api/mini/{other}/decks/{decks[-1]["id"]}').status_code == 404
+
+
+def test_a_sandbox_takes_five_decks_of_the_teacher(client):
+    open_sandbox(client)
+    for i in range(5):
+        board = add_deck(client, f'Deck {i}', 'tea - чай').json()
+    assert sum(d['level'] is None for d in board['decks']) == 5
+    response = add_deck(client, 'One more', 'tea - чай')
+    assert response.status_code == 409
+    assert response.json()['detail'] == {'code': 'too_many_decks', 'max': 5}
